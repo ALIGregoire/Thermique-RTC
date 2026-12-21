@@ -1,0 +1,11 @@
+{
+  "_note": "Types de cadre/chassis courants avec leur coefficient thermique de reference Uf (W/m2.K).",
+  "cadres": [
+    { "nom": "PVC", "uf": 1.8 },
+    { "nom": "Bois", "uf": 2.0 },
+    { "nom": "Mixte bois/aluminium", "uf": 2.2 },
+    { "nom": "Aluminium avec rupture de pont thermique", "uf": 2.8 },
+    { "nom": "Acier", "uf": 3.5 },
+    { "nom": "Aluminium sans rupture de pont thermique", "uf": 5.9 }
+  ]
+}

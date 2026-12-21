@@ -1,0 +1,55 @@
+POLITIQUE DE CONFIDENTIALITE - ThermoRTC
+==========================================
+Derniere mise a jour : 2026
+
+1. Un logiciel qui fonctionne entierement hors connexion
+----------------------------------------------------------
+ThermoRTC est un logiciel de bureau qui fonctionne entierement en local,
+sur l'ordinateur sur lequel il est installe. Il ne se connecte a aucun
+serveur, ne necessite aucune connexion internet pour fonctionner, et
+n'envoie aucune donnee a ThermoRTC, a ses editeurs ou a un tiers quelconque.
+
+2. Donnees traitees par le logiciel
+----------------------------------------------------------
+Les seules donnees traitees par ThermoRTC sont celles que vous saisissez
+vous-meme dans le cadre de vos projets : informations sur le maitre
+d'ouvrage et le signataire, caracteristiques du batiment, materiaux,
+parois, baies vitrees, etc. Ces informations sont necessaires au calcul
+de conformite thermique et a la generation de la fiche technique.
+
+3. Stockage des donnees
+----------------------------------------------------------
+Toutes les donnees de projet sont enregistrees uniquement en local, dans
+des fichiers projet ThermoRTC (extension .trm) que vous choisissez
+vous-meme d'enregistrer (par defaut dans le dossier "Documents\ThermoRTC\
+Projets" de votre compte utilisateur Windows). Aucune copie de ces fichiers
+n'est transmise ailleurs par le logiciel. Vous restez seul responsable de
+la conservation, de la sauvegarde et du partage de vos fichiers projet.
+
+4. Aucune collecte, aucun suivi
+----------------------------------------------------------
+ThermoRTC ne contient aucun mouchard, aucun outil d'analyse d'audience,
+aucune publicite, et ne realise aucun suivi de votre utilisation du
+logiciel. Aucune donnee personnelle n'est collectee a des fins
+commerciales, statistiques ou de profilage.
+
+5. Vos droits
+----------------------------------------------------------
+Puisqu'aucune donnee n'est transmise ni conservee en dehors de votre
+ordinateur, vous gardez a tout moment un controle total sur vos donnees :
+vous pouvez a tout moment consulter, modifier, exporter (fiche technique
+PDF) ou supprimer vos fichiers projet (.trm) directement depuis votre
+systeme de fichiers, sans avoir a en faire la demande a qui que ce soit.
+
+6. Desinstallation
+----------------------------------------------------------
+La desinstallation du logiciel (depuis le Panneau de configuration ou le
+raccourci "Desinstaller ThermoRTC" du Menu Demarrer) supprime uniquement
+les fichiers du programme. Vos fichiers projet (.trm), que vous avez
+enregistres vous-meme, ne sont jamais supprimes automatiquement et
+restent disponibles dans leur dossier d'enregistrement.
+
+7. Contact
+----------------------------------------------------------
+Pour toute question relative a cette politique de confidentialite,
+contactez l'editeur du logiciel.

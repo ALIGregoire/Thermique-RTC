@@ -1,0 +1,15 @@
+{
+  "_statut_referentiel": "ANCIEN_FICHIER_DE_CONFIGURATION_NON_REGLEMENTAIRE",
+  "_avertissement": "Les anciens seuils marocains et tranches TGBV ont été retirés de ce fichier. Le référentiel applicable est désormais documenté dans data/reglementation_togo.json et implémenté dans service/reglementation_togo.py. Les coefficients d'échange ci-dessous ne sont conservés que pour compatibilité avec les anciens projets et ne sont pas utilisés dans le calcul U prescriptif de l'arrêté togolais 731/2024.",
+  "coefficients_echange_superficiel": {
+    "_note": "Coefficients d'echange thermique superficiel par defaut (en W/m2.K). La resistance superficielle correspondante est calculee automatiquement par le logiciel (R = 1 / h). Ces valeurs par defaut peuvent etre modifiees element par element par l'utilisateur.",
+    "paroi_verticale": {
+      "h_interieur": 7.7,
+      "h_exterieur": 25
+    },
+    "paroi_horizontale": {
+      "h_interieur": 5.56,
+      "h_exterieur": 25
+    }
+  }
+}

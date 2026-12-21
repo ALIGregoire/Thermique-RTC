@@ -1,0 +1,95 @@
+{
+  "_note": "Types de vitrage courants avec leurs caracteristiques thermiques et solaires de reference : Ug = coefficient thermique du vitrage (W/m2.K), g = facteur solaire du vitrage seul (utilise directement comme facteur solaire final de la baie, sauf reduction par une protection solaire), psi = coefficient thermique lineique moyen du bord de vitrage (W/(m.K)), utilise pour le calcul du Uw de la baie. Valeurs de reference usuelles (EN 673 / EN 410 et tableau de conductivite thermique fourni), a affiner avec des valeurs fabricant si disponibles.",
+  "vitrages": [
+    {
+      "nom": "Simple vitrage clair 4 mm",
+      "ug": 5.7,
+      "g": 0.85,
+      "psi": 0.0
+    },
+    {
+      "nom": "Simple vitrage teinté 6 mm",
+      "ug": 5.6,
+      "g": 0.6,
+      "psi": 0.0
+    },
+    {
+      "nom": "Double vitrage clair 4-6-4",
+      "ug": 3.3,
+      "g": 0.76,
+      "psi": 0.08
+    },
+    {
+      "nom": "Double vitrage clair 4-16-4",
+      "ug": 2.7,
+      "g": 0.75,
+      "psi": 0.06
+    },
+    {
+      "nom": "Double vitrage faible émissivité (Low-E)",
+      "ug": 1.4,
+      "g": 0.6,
+      "psi": 0.05
+    },
+    {
+      "nom": "Double vitrage à contrôle solaire",
+      "ug": 1.3,
+      "g": 0.35,
+      "psi": 0.05
+    },
+    {
+      "nom": "Double vitrage réfléchissant",
+      "ug": 3.3,
+      "g": 0.25,
+      "psi": 0.06
+    },
+    {
+      "nom": "Triple vitrage",
+      "ug": 0.8,
+      "g": 0.5,
+      "psi": 0.04
+    },
+    {
+      "nom": "Simple vitrage clair 8 mm",
+      "ug": 5.8,
+      "g": 0.86,
+      "psi": 0.0
+    },
+    {
+      "nom": "Double vitrage absorbant",
+      "ug": 2.8,
+      "g": 0.565,
+      "psi": 0.08
+    },
+    {
+      "nom": "Double vitrage faible émissivité + contrôle solaire",
+      "ug": 1.6,
+      "g": 0.4,
+      "psi": 0.05
+    },
+    {
+      "nom": "Double vitrage faible émissivité + gaz isolant",
+      "ug": 1.15,
+      "g": 0.55,
+      "psi": 0.04
+    },
+    {
+      "nom": "Double vitrage faible émissivité + contrôle solaire + gaz isolant",
+      "ug": 1.15,
+      "g": 0.4,
+      "psi": 0.04
+    },
+    {
+      "nom": "Triple vitrage faible émissivité + gaz isolant",
+      "ug": 0.7,
+      "g": 0.6,
+      "psi": 0.04
+    },
+    {
+      "nom": "Triple vitrage faible émissivité + contrôle solaire + gaz isolant",
+      "ug": 0.7,
+      "g": 0.35,
+      "psi": 0.04
+    }
+  ]
+}

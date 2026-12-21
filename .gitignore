@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Environnements et secrets
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Projets utilisateurs et bases locales
+**/Projets/
+*.trm
+*.trm.bak
+*.sqlite
+*.sqlite3
+*.db
+
+# Artefacts de compilation et installateurs
+**/build/
+**/dist/
+**/installateur/
+*.exe
+*.msi
+*.dmg
+*.app/
+
+# Logs et fichiers temporaires
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
