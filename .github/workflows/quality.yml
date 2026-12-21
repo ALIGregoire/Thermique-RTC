@@ -10,9 +10,6 @@ on:
 jobs:
   tests:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: ThermoRTC
     steps:
       - name: Checkout
         uses: actions/checkout@v4
