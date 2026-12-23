@@ -2,47 +2,60 @@ import json
 import unittest
 from pathlib import Path
 
-from service.reglementation_togo import SEUILS_ENVELOPPE
+from service.calculs import tranche_tgbv
 
 
-class TestDonneesReglementaires(unittest.TestCase):
-    def test_fichiers_json_valides(self):
-        for chemin in (
-            Path("data/reglementation_togo.json"),
-            Path("data/rtc.json"),
-            Path("data/materiaux.json"),
-        ):
-            with self.subTest(fichier=str(chemin)):
-                self.assertTrue(chemin.exists())
-                with chemin.open(encoding="utf-8") as fichier:
-                    json.load(fichier)
+class TestDonneesRTCMDOrigine(unittest.TestCase):
+    def setUp(self):
+        self.path = Path("data/rtc.json")
+        with self.path.open(encoding="utf-8") as fichier:
+            self.data = json.load(fichier)
 
-    def test_seuils_json_identiques_au_moteur(self):
-        with Path("data/reglementation_togo.json").open(encoding="utf-8") as fichier:
-            donnees = json.load(fichier)
-        seuils = donnees["prescriptive_envelope"]["values"]
-        self.assertEqual(set(seuils), set(SEUILS_ENVELOPPE))
-        for zone, valeurs in SEUILS_ENVELOPPE.items():
-            self.assertEqual(seuils[zone]["roof_u_max"], valeurs["u_toiture_max"])
-            self.assertEqual(seuils[zone]["external_wall_u_max"], valeurs["u_mur_max"])
-            self.assertEqual(seuils[zone]["solar_factor_max"], valeurs["fs_max"])
-            self.assertEqual(seuils[zone]["rom_average_max"], valeurs["rom_moyen_max"])
+    def test_fichier_json_valide_et_source_documentee(self):
+        self.assertIn("RTCM", self.data["_avertissement"])
+        self.assertIn("ADEREE", self.data["_avertissement"])
+        self.assertIn("coefficients_echange_superficiel", self.data)
 
-    def test_catalogue_sans_materiau_amiante(self):
-        with Path("data/materiaux.json").open(encoding="utf-8") as fichier:
-            donnees = json.load(fichier)
-        noms = [
-            element.get("nom", "")
-            for categorie in donnees["materiaux"]
-            for element in categorie["items"]
-        ]
-        self.assertFalse(any("amiante" in nom.lower() or "asbestos" in nom.lower() for nom in noms))
+    def test_zones_et_usages_attendus(self):
+        self.assertEqual(
+            set(self.data["seuils"]["residentiel"]),
+            {"Zone_1", "Zone_2", "Zone_3", "Zone_4", "Zone_5"},
+        )
+        self.assertEqual(
+            set(self.data["seuils"]["tertiaire"]),
+            {"Zone_1", "Zone_2", "Zone_3", "Zone_4", "Zone_5"},
+        )
 
-    def test_ancien_fichier_rtc_sans_seuils_marocains(self):
-        with Path("data/rtc.json").open(encoding="utf-8") as fichier:
-            donnees = json.load(fichier)
-        self.assertNotIn("seuils", donnees)
-        self.assertIn("ANCIEN_FICHIER", donnees["_statut_referentiel"])
+    def test_toutes_les_tranches_tgbv_sont_presentes(self):
+        tranches = {"<=15", "16-25", "26-35", "36-45"}
+        criteres = {
+            "u_toiture_max", "u_mur_max", "u_vitrage_max",
+            "r_plancher_min", "fs_nord_max", "fs_autres_max",
+        }
+        for usage, zones in self.data["seuils"].items():
+            for zone, valeurs in zones.items():
+                with self.subTest(usage=usage, zone=zone):
+                    self.assertEqual(set(valeurs), tranches)
+                    for tranche, seuils in valeurs.items():
+                        self.assertTrue(criteres.issubset(seuils))
+                        self.assertTrue(
+                            all(v is None or isinstance(v, (int, float)) for v in seuils.values())
+                        )
+
+    def test_coefficients_superficiels_positifs(self):
+        coeffs = self.data["coefficients_echange_superficiel"]
+        for orientation in ("paroi_verticale", "paroi_horizontale"):
+            self.assertGreater(coeffs[orientation]["h_interieur"], 0)
+            self.assertGreater(coeffs[orientation]["h_exterieur"], 0)
+
+    def test_tranches_tgbv_et_limite(self):
+        self.assertEqual(tranche_tgbv(15), "<=15")
+        self.assertEqual(tranche_tgbv(15.1), "16-25")
+        self.assertEqual(tranche_tgbv(25), "16-25")
+        self.assertEqual(tranche_tgbv(35), "26-35")
+        self.assertEqual(tranche_tgbv(45), "36-45")
+        with self.assertRaises(ValueError):
+            tranche_tgbv(45.1)
 
 
 if __name__ == "__main__":

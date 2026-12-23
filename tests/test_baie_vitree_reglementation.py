@@ -3,51 +3,62 @@ import unittest
 from models.baieVitree import BaieVitree
 
 
-class TestBaieVitreeTogo(unittest.TestCase):
-    def test_uw_tableau_8_et_g_sans_fma(self):
+class TestBaieVitreeRTCMReference(unittest.TestCase):
+    def test_uw_combine_vitrage_cadre_et_pont_thermique(self):
         baie = BaieVitree(
-            id=None,
-            reference="B1",
-            orientation="Est",
-            largeur=1.2,
-            hauteur=2.0,
-            typeVitrage="Double vitrage",
+            id=1,
+            reference="F-01",
+            orientation="Sud",
+            largeur=2.0,
+            hauteur=1.5,
+            largeurCadre=0.05,
             coefficientVitrage=2.5,
             facteurSolaireVitrage=0.70,
-            typeCadre="Aluminium avec rupture de pont thermique",
-            protection={"type": "Débord horizontal", "profondeur": 0.5, "distance": 0.0, "retrait": 0.0},
+            psiVitrage=0.04,
+            coefficientCadre=1.8,
         )
-        self.assertAlmostEqual(baie.uwCalcule, 2.5 * 1.188)
-        self.assertAlmostEqual(baie.facteurProjection, 0.25)
-        self.assertAlmostEqual(baie.facteurMasqueArchitectural, 0.90)
-        # Le Fma ne doit pas être multiplié dans le facteur solaire prescriptif.
-        self.assertAlmostEqual(baie.facteurSolaire, 0.70)
+        attendu = (
+            baie.surfaceVitrage * baie.coefficientVitrage
+            + baie.surfaceCadre * baie.coefficientCadre
+            + baie.perimetreVitrage * baie.psiVitrage
+        ) / baie.surface
+        self.assertAlmostEqual(baie.uwCalcule, attendu, places=6)
 
-    def test_store_utilise_tableau_10(self):
+    def test_protection_solaire_estimee_sans_modifier_le_g_vitrage(self):
         baie = BaieVitree(
-            id=None, reference="B2", orientation="Est",
-            facteurSolaireVitrage=0.65,
-            protection={"type": "Store"},
+            id=1,
+            reference="F-02",
+            orientation="Sud",
+            largeur=1.2,
+            hauteur=1.5,
+            facteurSolaireVitrage=0.70,
+            protection={"type": "Débord horizontal", "profondeur": 0.30},
         )
-        self.assertAlmostEqual(baie.facteurMasqueArchitectural, 0.85)
+        self.assertAlmostEqual(baie.facteurReductionProtection, 0.80)
+        self.assertAlmostEqual(baie.facteurSolaire, 0.56)
+        self.assertAlmostEqual(baie.facteurSolaireVitrage, 0.70)
+
+    def test_absence_de_protection(self):
+        baie = BaieVitree(
+            id=1,
+            reference="F-03",
+            orientation="Nord",
+            facteurSolaireVitrage=0.65,
+        )
+        self.assertEqual(baie.facteurReductionProtection, 1.0)
         self.assertAlmostEqual(baie.facteurSolaire, 0.65)
 
-    def test_cadre_non_couvert_exige_uw_fabricant(self):
+    def test_reduction_bornee(self):
         baie = BaieVitree(
-            id=None, reference="B3", orientation="Nord",
-            typeVitrage="Double vitrage",
-            coefficientVitrage=2.5,
-            typeCadre="Bois",
+            id=1,
+            reference="F-04",
+            orientation="Ouest",
+            hauteur=1.0,
+            facteurSolaireVitrage=0.80,
+            protection={"type": "Débord et côtés", "profondeur": 2.0},
         )
-        self.assertIsNone(baie.uwCalcule)
-
-    def test_retour_lateral_non_quantifiable(self):
-        baie = BaieVitree(
-            id=None, reference="B4", orientation="Sud",
-            protection={"type": "Côtés latéraux", "profondeur": 0.3},
-        )
-        self.assertFalse(baie.protectionQuantifiable)
-        self.assertEqual(baie.facteurMasqueArchitectural, 1.0)
+        self.assertEqual(baie.facteurReductionProtection, 0.25)
+        self.assertAlmostEqual(baie.facteurSolaire, 0.20)
 
 
 if __name__ == "__main__":

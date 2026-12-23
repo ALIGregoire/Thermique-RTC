@@ -1,6 +1,33 @@
 {
-  "_statut_referentiel": "ANCIEN_FICHIER_DE_CONFIGURATION_NON_REGLEMENTAIRE",
-  "_avertissement": "Les anciens seuils marocains et tranches TGBV ont été retirés de ce fichier. Le référentiel applicable est désormais documenté dans data/reglementation_togo.json et implémenté dans service/reglementation_togo.py. Les coefficients d'échange ci-dessous ne sont conservés que pour compatibilité avec les anciens projets et ne sont pas utilisés dans le calcul U prescriptif de l'arrêté togolais 731/2024.",
+  "_avertissement": "Les seuils de référence de ce fichier proviennent du Règlement Thermique de Construction au Maroc (RTCM) et des données ADEREE. Ils sont utilisés comme base technique de comparaison dans ThermoRTC et ne doivent pas être présentés comme des exigences réglementaires applicables au Togo ou dans un autre pays sans validation juridique et technique indépendante.",
+  "mapping_zones_togo": {
+    "_note": "Correspondance climatique interne du projet entre les cinq régions administratives et les cinq zones de calcul. Cette correspondance sert au classement des projets et ne constitue pas un zonage réglementaire officiel.",
+    "Zone_1": {
+      "zone_ref": "Z1",
+      "region_ref": "Maritime",
+      "description": "Zone côtière togolaise - climat tropical de type mousson"
+    },
+    "Zone_2": {
+      "zone_ref": "Z2",
+      "region_ref": "Plateaux",
+      "description": "Zone des Plateaux togolais - climat tropical de type équatorial"
+    },
+    "Zone_3": {
+      "zone_ref": "Z3",
+      "region_ref": "Centrale",
+      "description": "Zone Centrale - climat tropical de type savane"
+    },
+    "Zone_4": {
+      "zone_ref": "Z4",
+      "region_ref": "Kara",
+      "description": "Zone de la Kara - climat tropical de type savane"
+    },
+    "Zone_5": {
+      "zone_ref": "Z5",
+      "region_ref": "Savane",
+      "description": "Zone de la Savane - climat tropical de type savane"
+    }
+  },
   "coefficients_echange_superficiel": {
     "_note": "Coefficients d'echange thermique superficiel par defaut (en W/m2.K). La resistance superficielle correspondante est calculee automatiquement par le logiciel (R = 1 / h). Ces valeurs par defaut peuvent etre modifiees element par element par l'utilisateur.",
     "paroi_verticale": {
@@ -10,6 +37,352 @@
     "paroi_horizontale": {
       "h_interieur": 5.56,
       "h_exterieur": 25
+    }
+  },
+  "seuils": {
+    "residentiel": {
+      "Zone_1": {
+        "<=15": {
+          "u_toiture_max": 0.75,
+          "u_mur_max": 1.2,
+          "u_vitrage_max": 5.8,
+          "r_plancher_min": null,
+          "fs_nord_max": null,
+          "fs_autres_max": null
+        },
+        "16-25": {
+          "u_toiture_max": 0.75,
+          "u_mur_max": 1.2,
+          "u_vitrage_max": 5.8,
+          "r_plancher_min": null,
+          "fs_nord_max": null,
+          "fs_autres_max": 0.7
+        },
+        "26-35": {
+          "u_toiture_max": 0.75,
+          "u_mur_max": 1.2,
+          "u_vitrage_max": 3.3,
+          "r_plancher_min": null,
+          "fs_nord_max": null,
+          "fs_autres_max": 0.5
+        },
+        "36-45": {
+          "u_toiture_max": 0.65,
+          "u_mur_max": 1.2,
+          "u_vitrage_max": 3.3,
+          "r_plancher_min": null,
+          "fs_nord_max": 0.7,
+          "fs_autres_max": 0.3
+        }
+      },
+      "Zone_2": {
+        "<=15": {
+          "u_toiture_max": 0.75,
+          "u_mur_max": 0.8,
+          "u_vitrage_max": 5.8,
+          "r_plancher_min": null,
+          "fs_nord_max": null,
+          "fs_autres_max": null
+        },
+        "16-25": {
+          "u_toiture_max": 0.65,
+          "u_mur_max": 0.8,
+          "u_vitrage_max": 3.3,
+          "r_plancher_min": null,
+          "fs_nord_max": null,
+          "fs_autres_max": 0.7
+        },
+        "26-35": {
+          "u_toiture_max": 0.65,
+          "u_mur_max": 0.7,
+          "u_vitrage_max": 3.3,
+          "r_plancher_min": null,
+          "fs_nord_max": null,
+          "fs_autres_max": 0.5
+        },
+        "36-45": {
+          "u_toiture_max": 0.55,
+          "u_mur_max": 0.6,
+          "u_vitrage_max": 2.6,
+          "r_plancher_min": null,
+          "fs_nord_max": 0.7,
+          "fs_autres_max": 0.3
+        }
+      },
+      "Zone_3": {
+        "<=15": {
+          "u_toiture_max": 0.65,
+          "u_mur_max": 0.8,
+          "u_vitrage_max": 3.3,
+          "r_plancher_min": 1,
+          "fs_nord_max": null,
+          "fs_autres_max": null
+        },
+        "16-25": {
+          "u_toiture_max": 0.65,
+          "u_mur_max": 0.7,
+          "u_vitrage_max": 3.3,
+          "r_plancher_min": 1,
+          "fs_nord_max": null,
+          "fs_autres_max": 0.7
+        },
+        "26-35": {
+          "u_toiture_max": 0.55,
+          "u_mur_max": 0.6,
+          "u_vitrage_max": 2.6,
+          "r_plancher_min": 1,
+          "fs_nord_max": 0.6,
+          "fs_autres_max": 0.4
+        },
+        "36-45": {
+          "u_toiture_max": 0.49,
+          "u_mur_max": 0.55,
+          "u_vitrage_max": 1.9,
+          "r_plancher_min": 1,
+          "fs_nord_max": 0.5,
+          "fs_autres_max": 0.3
+        }
+      },
+      "Zone_4": {
+        "<=15": {
+          "u_toiture_max": 0.65,
+          "u_mur_max": 0.8,
+          "u_vitrage_max": 3.3,
+          "r_plancher_min": 1,
+          "fs_nord_max": null,
+          "fs_autres_max": null
+        },
+        "16-25": {
+          "u_toiture_max": 0.65,
+          "u_mur_max": 0.7,
+          "u_vitrage_max": 3.3,
+          "r_plancher_min": 1,
+          "fs_nord_max": null,
+          "fs_autres_max": 0.7
+        },
+        "26-35": {
+          "u_toiture_max": 0.55,
+          "u_mur_max": 0.6,
+          "u_vitrage_max": 2.6,
+          "r_plancher_min": 1,
+          "fs_nord_max": 0.6,
+          "fs_autres_max": 0.4
+        },
+        "36-45": {
+          "u_toiture_max": 0.49,
+          "u_mur_max": 0.55,
+          "u_vitrage_max": 1.9,
+          "r_plancher_min": 1,
+          "fs_nord_max": 0.5,
+          "fs_autres_max": 0.3
+        }
+      },
+      "Zone_5": {
+        "<=15": {
+          "u_toiture_max": 0.65,
+          "u_mur_max": 0.8,
+          "u_vitrage_max": 3.3,
+          "r_plancher_min": 1,
+          "fs_nord_max": null,
+          "fs_autres_max": null
+        },
+        "16-25": {
+          "u_toiture_max": 0.65,
+          "u_mur_max": 0.7,
+          "u_vitrage_max": 3.3,
+          "r_plancher_min": 1,
+          "fs_nord_max": null,
+          "fs_autres_max": 0.7
+        },
+        "26-35": {
+          "u_toiture_max": 0.55,
+          "u_mur_max": 0.6,
+          "u_vitrage_max": 2.6,
+          "r_plancher_min": 1,
+          "fs_nord_max": 0.6,
+          "fs_autres_max": 0.4
+        },
+        "36-45": {
+          "u_toiture_max": 0.49,
+          "u_mur_max": 0.55,
+          "u_vitrage_max": 1.9,
+          "r_plancher_min": 1,
+          "fs_nord_max": 0.5,
+          "fs_autres_max": 0.3
+        }
+      }
+    },
+    "tertiaire": {
+      "Zone_1": {
+        "<=15": {
+          "u_toiture_max": 0.75,
+          "u_mur_max": 1.2,
+          "u_vitrage_max": 5.8,
+          "r_plancher_min": null,
+          "fs_nord_max": null,
+          "fs_autres_max": null
+        },
+        "16-25": {
+          "u_toiture_max": 0.65,
+          "u_mur_max": 1.2,
+          "u_vitrage_max": 5.8,
+          "r_plancher_min": null,
+          "fs_nord_max": null,
+          "fs_autres_max": 0.7
+        },
+        "26-35": {
+          "u_toiture_max": 0.65,
+          "u_mur_max": 1.2,
+          "u_vitrage_max": 3.3,
+          "r_plancher_min": null,
+          "fs_nord_max": null,
+          "fs_autres_max": 0.5
+        },
+        "36-45": {
+          "u_toiture_max": 0.55,
+          "u_mur_max": 1.2,
+          "u_vitrage_max": 3.3,
+          "r_plancher_min": null,
+          "fs_nord_max": 0.7,
+          "fs_autres_max": 0.3
+        }
+      },
+      "Zone_2": {
+        "<=15": {
+          "u_toiture_max": 0.65,
+          "u_mur_max": 0.8,
+          "u_vitrage_max": 5.8,
+          "r_plancher_min": null,
+          "fs_nord_max": null,
+          "fs_autres_max": null
+        },
+        "16-25": {
+          "u_toiture_max": 0.65,
+          "u_mur_max": 0.8,
+          "u_vitrage_max": 3.3,
+          "r_plancher_min": null,
+          "fs_nord_max": null,
+          "fs_autres_max": 0.7
+        },
+        "26-35": {
+          "u_toiture_max": 0.65,
+          "u_mur_max": 0.6,
+          "u_vitrage_max": 3.3,
+          "r_plancher_min": null,
+          "fs_nord_max": null,
+          "fs_autres_max": 0.5
+        },
+        "36-45": {
+          "u_toiture_max": 0.55,
+          "u_mur_max": 0.6,
+          "u_vitrage_max": 2.6,
+          "r_plancher_min": null,
+          "fs_nord_max": 0.7,
+          "fs_autres_max": 0.3
+        }
+      },
+      "Zone_3": {
+        "<=15": {
+          "u_toiture_max": 0.65,
+          "u_mur_max": 0.8,
+          "u_vitrage_max": 3.3,
+          "r_plancher_min": 1,
+          "fs_nord_max": null,
+          "fs_autres_max": null
+        },
+        "16-25": {
+          "u_toiture_max": 0.65,
+          "u_mur_max": 0.7,
+          "u_vitrage_max": 3.3,
+          "r_plancher_min": 1,
+          "fs_nord_max": null,
+          "fs_autres_max": 0.7
+        },
+        "26-35": {
+          "u_toiture_max": 0.55,
+          "u_mur_max": 0.6,
+          "u_vitrage_max": 2.6,
+          "r_plancher_min": 1,
+          "fs_nord_max": 0.6,
+          "fs_autres_max": 0.4
+        },
+        "36-45": {
+          "u_toiture_max": 0.49,
+          "u_mur_max": 0.55,
+          "u_vitrage_max": 1.9,
+          "r_plancher_min": 1,
+          "fs_nord_max": 0.5,
+          "fs_autres_max": 0.3
+        }
+      },
+      "Zone_4": {
+        "<=15": {
+          "u_toiture_max": 0.65,
+          "u_mur_max": 0.8,
+          "u_vitrage_max": 3.3,
+          "r_plancher_min": 1,
+          "fs_nord_max": null,
+          "fs_autres_max": null
+        },
+        "16-25": {
+          "u_toiture_max": 0.65,
+          "u_mur_max": 0.7,
+          "u_vitrage_max": 3.3,
+          "r_plancher_min": 1,
+          "fs_nord_max": null,
+          "fs_autres_max": 0.7
+        },
+        "26-35": {
+          "u_toiture_max": 0.55,
+          "u_mur_max": 0.6,
+          "u_vitrage_max": 2.6,
+          "r_plancher_min": 1,
+          "fs_nord_max": 0.6,
+          "fs_autres_max": 0.4
+        },
+        "36-45": {
+          "u_toiture_max": 0.49,
+          "u_mur_max": 0.55,
+          "u_vitrage_max": 1.9,
+          "r_plancher_min": 1,
+          "fs_nord_max": 0.5,
+          "fs_autres_max": 0.3
+        }
+      },
+      "Zone_5": {
+        "<=15": {
+          "u_toiture_max": 0.65,
+          "u_mur_max": 0.8,
+          "u_vitrage_max": 3.3,
+          "r_plancher_min": 1,
+          "fs_nord_max": null,
+          "fs_autres_max": null
+        },
+        "16-25": {
+          "u_toiture_max": 0.65,
+          "u_mur_max": 0.7,
+          "u_vitrage_max": 3.3,
+          "r_plancher_min": 1,
+          "fs_nord_max": null,
+          "fs_autres_max": 0.7
+        },
+        "26-35": {
+          "u_toiture_max": 0.55,
+          "u_mur_max": 0.6,
+          "u_vitrage_max": 2.6,
+          "r_plancher_min": 1,
+          "fs_nord_max": 0.6,
+          "fs_autres_max": 0.4
+        },
+        "36-45": {
+          "u_toiture_max": 0.49,
+          "u_mur_max": 0.55,
+          "u_vitrage_max": 1.9,
+          "r_plancher_min": 1,
+          "fs_nord_max": 0.5,
+          "fs_autres_max": 0.3
+        }
+      }
     }
   }
 }

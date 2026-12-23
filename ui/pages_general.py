@@ -4,6 +4,7 @@ from PySide6.QtGui import QPixmap
 from PySide6.QtWidgets import (
     QComboBox,
     QDialog,
+    QDoubleSpinBox,
     QFormLayout,
     QFrame,
     QGroupBox,
@@ -18,9 +19,8 @@ from database.db import ProjetThermique
 from models.maitreOuvrage import MaitreOuvrage
 from models.signataire import Signataire
 from service.projet_service import USAGES_BATIMENT, erreurs_donnees_generales, erreurs_donnees_projet
-from ui.constants import LOCALITES
-from ui.helpers import ensure_ouvrage, fa_icon, readonly_line
-from service.reglementation_togo import ZONES_CLIMATIQUES
+from ui.constants import LOCALITES, ZONE_PAR_REGION
+from ui.helpers import ensure_ouvrage, fa_icon, format_zone, readonly_line
 from ui.paths import LOGO_PATH
 from ui.togo_map import ClickableLineEdit, EmplacementDialog
 from ui.widgets import MessageBanner, SectionPage
@@ -59,8 +59,8 @@ class IntroductionPage(SectionPage):
         logo_layout.addWidget(logo)
 
         subtitle = QLabel(
-            "ThermoRTC est un logiciel de bureau qui permet de vérifier la conformité "
-            "thermique réglementaire (RTC) d’un bâtiment : il guide l’utilisateur à travers "
+            "ThermoRTC est un logiciel de bureau qui permet de comparer les caractéristiques thermiques "
+            "d’un bâtiment aux seuils du référentiel RTCM de référence : il guide l’utilisateur à travers "
             "la création d’un projet, la saisie des données générales de l’ouvrage puis la "
             "description détaillée de son enveloppe thermique et baies vitrées."
         )
@@ -83,7 +83,7 @@ class IntroductionPage(SectionPage):
 
 
 class GeneralDataPage(SectionPage):
-    """Page des données générales : localisation, zone climatique et usage."""
+    """Page "Données générales" : region/localite, zone climatique, usage, TGBV."""
 
     data_changed = Signal()
 
@@ -100,36 +100,40 @@ class GeneralDataPage(SectionPage):
         self._region_actuelle = ""
         self._localite_actuelle = ""
 
-        self.zone = QComboBox()
-        self.zone.addItem("Sélectionner une zone climatique", "")
-        for code, climat in ZONES_CLIMATIQUES.items():
-            self.zone.addItem(f"{code} — {climat}", code)
+        self.zone = readonly_line()
+        self._zone_code = ""
         self.usage = QComboBox()
         self.usage.addItems(USAGES_BATIMENT)
+        self.tgbv = QDoubleSpinBox()
+        self.tgbv.setRange(0, 100)
+        self.tgbv.setSuffix(" %")
+        self.tgbv.setDecimals(1)
+        self.tgbv.setSingleStep(0.5)
+        self.tgbv.setValue(0)
 
         self.error = QLabel("")
         self.error.setObjectName("errorText")
         self.banner = MessageBanner()
-        self.zone_note = QLabel(
-            "Choisissez le code climatique figurant dans le référentiel UEMOA / arrêté togolais. "
-            "La région et la localité ne permettent pas, à elles seules, de déterminer automatiquement "
-            "le code climatique : aucune correspondance locale suffisamment précise n'est publiée dans le guide."
+        self.tgbv_note = QLabel(
+            "L'approche prescriptive ne s'applique pas dans le cas où le TGBV "
+            "est supérieur à 45% de la surface des murs extérieurs."
         )
-        self.zone_note.setObjectName("limitBox")
-        self.zone_note.setWordWrap(True)
+        self.tgbv_note.setObjectName("limitBox")
 
         form.addRow("Emplacement *", self.emplacement)
-        form.addRow("Zone climatique *", self.zone)
+        form.addRow("Zone climatique", self.zone)
         form.addRow("Usage du bâtiment *", self.usage)
+        form.addRow("TGBV *", self.tgbv)
 
         self.content_layout.addWidget(form_box)
-        self.content_layout.addWidget(self.zone_note)
+        self.content_layout.addWidget(self.tgbv_note)
         self.content_layout.addWidget(self.banner)
         self.content_layout.addWidget(self.error)
         self.content_layout.addStretch()
 
         self.usage.currentTextChanged.connect(self.save)
-        self.zone.currentIndexChanged.connect(self.save)
+        self.tgbv.valueChanged.connect(self._check_tgbv)
+        self.tgbv.valueChanged.connect(self.save)
         self.load()
 
     def _ouvrir_choix_emplacement(self) -> None:
@@ -143,7 +147,21 @@ class GeneralDataPage(SectionPage):
                 self._region_actuelle = region
                 self._localite_actuelle = localite
                 self.emplacement.setText(f"{region} - {localite}")
+                self._update_zone()
                 self.save()
+
+    def _check_tgbv(self, value: float) -> None:
+        if value > 45:
+            self.banner.show_message("Le TGBV dépasse la plage couverte par les données RTCM de référence (0 à 45 %).")
+            self.tgbv.blockSignals(True)
+            self.tgbv.setValue(45)
+            self.tgbv.blockSignals(False)
+        else:
+            self.banner.clear()
+
+    def _update_zone(self) -> None:
+        self._zone_code = ZONE_PAR_REGION.get(self._region_actuelle, "")
+        self.zone.setText(format_zone(self._zone_code))
 
     # Recharge la localisation et les paramètres thermiques du projet.
     def load(self) -> None:
@@ -159,29 +177,27 @@ class GeneralDataPage(SectionPage):
                 self._region_actuelle = region
                 self._localite_actuelle = localite or (LOCALITES[region][0] if LOCALITES[region] else "")
                 self.emplacement.setText(f"{self._region_actuelle} - {self._localite_actuelle}")
-            index_zone = self.zone.findData(ouvrage.zoneClimatique)
-            if index_zone >= 0:
-                self.zone.setCurrentIndex(index_zone)
-            elif ouvrage.zoneClimatique:
-                self.banner.show_message(
-                    "Ce projet utilise une ancienne zone climatique. Sélectionnez manuellement "
-                    "le code 0A, 1A, 2A, 3A, 0B, 1B ou 2B du référentiel togolais/UEMOA.",
-                    kind="warning",
-                )
+            if ouvrage.zoneClimatique:
+                self._zone_code = ouvrage.zoneClimatique
+                self.zone.setText(format_zone(self._zone_code))
+            else:
+                self._update_zone()
             if ouvrage.usageBatiment:
                 self.usage.setCurrentText(ouvrage.usageBatiment)
+            self.tgbv.setValue(ouvrage.tgbv or 0)
         finally:
             self._loading = False
 
-    # Enregistre la localisation, l'usage et le code climatique sélectionné.
+    # Enregistre la localisation, l'usage, la zone et le TGBV saisis.
     def save(self) -> None:
         if getattr(self, "_loading", False):
             # Ignore les sauvegardes jusqu'à la synchronisation complète des champs.
             return
         ouvrage = ensure_ouvrage(self.projet)
         ouvrage.emplacement = f"{self._region_actuelle} - {self._localite_actuelle}"
-        ouvrage.zoneClimatique = self.zone.currentData() or ""
+        ouvrage.zoneClimatique = self._zone_code
         ouvrage.usageBatiment = self.usage.currentText()
+        ouvrage.tgbv = self.tgbv.value()
         self.validate()
         self.data_changed.emit()
 
@@ -202,8 +218,9 @@ class GeneralDataPage(SectionPage):
             return
         ouvrage = ensure_ouvrage(self.projet)
         ouvrage.emplacement = f"{self._region_actuelle} - {self._localite_actuelle}"
-        ouvrage.zoneClimatique = self.zone.currentData() or ""
+        ouvrage.zoneClimatique = self._zone_code
         ouvrage.usageBatiment = self.usage.currentText()
+        ouvrage.tgbv = self.tgbv.value()
 
 
 class ProjectDataPage(SectionPage):

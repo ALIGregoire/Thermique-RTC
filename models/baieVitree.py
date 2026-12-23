@@ -58,61 +58,36 @@ class BaieVitree:
 
     @property
     def uwCalcule(self) -> float | None:
-        """Uw estimé selon le tableau 8 UEMOA à partir du Ug et du cadre."""
-        from service.reglementation_togo import calculer_u_fenetre_avec_cadre
-
-        try:
-            return calculer_u_fenetre_avec_cadre(
-                self.coefficientVitrage, self.typeVitrage, self.typeCadre
-            )
-        except ValueError:
-            # Pour les cadres non couverts par le tableau 8, Uw doit venir du fabricant.
+        """Coefficient thermique de la baie (Uw), calculé automatiquement
+        après saisie : c'est cette valeur qui est affichée et utilisée pour
+        la vérification de conformité, jamais une valeur théorique saisie."""
+        # Uw combine les surfaces vitrées et le pont thermique du cadre.
+        surface_totale = self.surfaceVitrage + self.surfaceCadre
+        if surface_totale <= 0:
             return None
-
-    @property
-    def facteurProjection(self) -> float | None:
-        """Facteur FP officiel pour un porte-à-faux horizontal."""
-        if not self.protection or self.hauteur <= 0:
-            return None
-        if self.protection.get("type") not in {"Débord horizontal", "Débord et côtés"}:
-            return None
-        from service.reglementation_togo import calculer_fp
-        return calculer_fp(
-            self.protection.get("profondeur", 0.0),
-            self.hauteur,
-            self.protection.get("distance", 0.0),
-            self.protection.get("retrait", 0.0),
-        )
+        return (
+            self.surfaceVitrage * self.coefficientVitrage
+            + self.surfaceCadre * self.coefficientCadre
+            + self.perimetreVitrage * self.psiVitrage
+        ) / surface_totale
 
     @property
     def facteurReductionProtection(self) -> float:
-        """Fma du tableau 10 UEMOA; aucune réduction fictive n'est appliquée."""
-        if not self.protection:
+        """Estimation géométrique indicative (0 à 1) de la réduction solaire.
+        Cette heuristique n’est pas un coefficient réglementaire certifié."""
+        if not self.protection or self.hauteur <= 0:
+            return 1.0
+        profondeur = float(self.protection.get("profondeur", 0.0) or 0.0)
+        if profondeur <= 0:
             return 1.0
         type_protection = self.protection.get("type", "")
-        from service.reglementation_togo import coefficient_masque_architectural
-        if type_protection == "Store":
-            return coefficient_masque_architectural(0.0, self.orientation, "store")
-        if type_protection in {"Débord horizontal", "Débord et côtés"}:
-            fp = self.facteurProjection
-            if fp is None:
-                return 1.0
-            return coefficient_masque_architectural(fp, self.orientation, "porte_a_faux")
-        # Le guide ne fournit pas de Fma distinct pour les seuls retours latéraux.
-        return 1.0
-
-    @property
-    def protectionQuantifiable(self) -> bool:
-        """Indique si le type de protection est couvert par le tableau 10."""
-        if not self.protection:
-            return True
-        return self.protection.get("type") in {"Store", "Débord horizontal"}
-    @property
-    def facteurMasqueArchitectural(self) -> float:
-        """Coefficient Fma du tableau 10, utilisé pour le ROM-eq."""
-        return self.facteurReductionProtection
+        poids = {"Débord horizontal": 1.0, "Côtés latéraux": 0.6, "Débord et côtés": 1.3}.get(type_protection, 1.0)
+        reduction = min(0.75, poids * (profondeur / self.hauteur))
+        return round(max(0.25, 1 - reduction), 3)
 
     @property
     def facteurSolaire(self) -> float:
-        """Facteur solaire g du vitrage, sans réduction par le masque architectural."""
-        return round(self.facteurSolaireVitrage, 3)
+        """Facteur solaire final (g) de la baie : c'est directement le
+        facteur solaire du vitrage (aucun recalcul géométrique), réduit
+        uniquement si une protection solaire est présente."""
+        return round(self.facteurSolaireVitrage * self.facteurReductionProtection, 3)

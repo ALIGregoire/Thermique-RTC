@@ -8,7 +8,6 @@ from models.paroiOpaque import ParoiOpaque
 from models.plancher import Plancher
 from models.toiture import Toiture
 from service.calculs import coefficient_reglementaire
-from service.reglementation_togo import SEUILS_ENVELOPPE, verifier_materiau_autorise
 from service.conformite import (
     ResultatConformite,
     seuil_pour,
@@ -35,32 +34,30 @@ def verifier_element(
     element: ParoiOpaque | BaieVitree,
     type_element: str,
     ouvrage: Ouvrage,
-    ) -> ResultatConformite:
-    for couche in getattr(element, "couches", []):
-        verifier_materiau_autorise(couche.materiau.nom)
+) -> ResultatConformite:
     if type_element == "toiture":
-        return verifier_toiture(element, ouvrage.usageBatiment, ouvrage.zoneClimatique)
+        return verifier_toiture(element, ouvrage.usageBatiment, ouvrage.zoneClimatique, ouvrage.tgbv)
     if type_element == "mur":
-        return verifier_mur(element, ouvrage.usageBatiment, ouvrage.zoneClimatique)
+        return verifier_mur(element, ouvrage.usageBatiment, ouvrage.zoneClimatique, ouvrage.tgbv)
     if type_element == "pilotis":
         # Le plancher sur pilotis suit le même seuil R que le plancher sur sol.
-        return verifier_plancher_pilotis(element, ouvrage.usageBatiment, ouvrage.zoneClimatique)
+        return verifier_plancher_pilotis(element, ouvrage.usageBatiment, ouvrage.zoneClimatique, ouvrage.tgbv)
     if type_element == "sol":
-        return verifier_plancher(element, ouvrage.usageBatiment, ouvrage.zoneClimatique)
+        return verifier_plancher(element, ouvrage.usageBatiment, ouvrage.zoneClimatique, ouvrage.tgbv)
     if type_element == "baie":
-        return verifier_baie_vitree(element, ouvrage.usageBatiment, ouvrage.zoneClimatique)
+        return verifier_baie_vitree(element, ouvrage.usageBatiment, ouvrage.zoneClimatique, ouvrage.tgbv)
     raise ValueError(f"Type d'element inconnu : {type_element}")
 
 
 # Calcule la valeur R ou U à afficher pour un élément.
-def valeur_projet(element: ParoiOpaque | BaieVitree, type_element: str) -> float | None:
+def valeur_projet(element: ParoiOpaque | BaieVitree, type_element: str) -> float:
     if type_element in {"sol", "pilotis"}:
         return round(element.resistance_totale, 3)
     if type_element in {"toiture", "mur"}:
         horizontal = type_element == "toiture"
         return round(coefficient_reglementaire(element, horizontal=horizontal), 3)
     if type_element == "baie":
-        return round(element.coefficient, 3) if element.coefficient > 0 else None
+        return round(element.coefficient, 3)
     raise ValueError(f"Type d'element inconnu : {type_element}")
 
 
@@ -68,40 +65,43 @@ def libelle_valeur(type_element: str) -> str:
     return "R (m2.K/W)" if type_element in {"sol", "pilotis"} else "U (W/m2.K)"
 
 
-# Récupère la limite réglementaire applicable à l'élément.
+# Récupère le seuil du référentiel RTCM de référence applicable à l'élément.
 def valeur_limite(type_element: str, ouvrage: Ouvrage) -> float | None:
-    seuils = seuil_pour(ouvrage.usageBatiment, ouvrage.zoneClimatique)
+    seuils = seuil_pour(ouvrage.usageBatiment, ouvrage.zoneClimatique, ouvrage.tgbv)
     if type_element == "toiture":
         return seuils["u_toiture_max"]
     if type_element == "mur":
         return seuils["u_mur_max"]
     if type_element in {"sol", "pilotis"}:
-        return None
+        return seuils["r_plancher_min"]
     if type_element == "baie":
-        return seuils["u_vitrage_simple_max"]
+        return seuils["u_vitrage_max"]
     raise ValueError(f"Type d'element inconnu : {type_element}")
 
 
 def limites_facteur_solaire(ouvrage: Ouvrage) -> tuple[float | None, float | None]:
-    """Renvoie les limites réglementaires du facteur solaire (FS) applicables
+    """Renvoie les seuils de référence du facteur solaire (FS) applicables
     à une baie vitrée : (limite en orientation nord, limite pour les autres
     orientations)."""
-    seuils = seuil_pour(ouvrage.usageBatiment, ouvrage.zoneClimatique)
-    return seuils["fs_max"], seuils["fs_max"]
+    seuils = seuil_pour(ouvrage.usageBatiment, ouvrage.zoneClimatique, ouvrage.tgbv)
+    return seuils.get("fs_nord_max"), seuils.get("fs_autres_max")
 
 
 def texte_limite_facteur_solaire(ouvrage: Ouvrage) -> str:
     fs_nord, fs_autres = limites_facteur_solaire(ouvrage)
     if fs_nord is None and fs_autres is None:
-        return "Seuil du facteur solaire non disponible."
-    return f"Facteur solaire maximal : ≤ {fs_nord} (toutes orientations)"
+        return "Aucun seuil de référence défini pour cette configuration."
+    partie_nord = f"≤ {fs_nord}" if fs_nord is not None else "sans limite"
+    partie_autres = f"≤ {fs_autres}" if fs_autres is not None else "sans limite"
+    return f"Nord : {partie_nord}  |  Autres orientations : {partie_autres}"
 
 
 def texte_limite(type_element: str, ouvrage: Ouvrage) -> str:
     limite = valeur_limite(type_element, ouvrage)
     if limite is None:
-        return "Aucun seuil prescriptif de plancher dans le tableau 3 de l'arrêté 731/2024."
-    return f"Valeur limite du référentiel togolais : {libelle_valeur(type_element)} inférieur ou égal à {limite}"
+        return "Aucun seuil de référence défini pour cette configuration."
+    operateur = "superieur ou egal a" if type_element == "sol" else "inferieur ou egal a"
+    return f"Seuil du référentiel RTCM de référence : {libelle_valeur(type_element)} {operateur} {limite}"
 
 
 def resultats_ouvrage_dict(ouvrage: Ouvrage) -> list[dict[str, Any]]:
@@ -133,14 +133,10 @@ def synthese_reglementaire(ouvrage: Ouvrage) -> list[dict[str, Any]]:
     return lignes
 
 
-# Détermine si tous les éléments du bâtiment sont conformes.
-def statut_global(ouvrage: Ouvrage) -> bool | None:
+# Détermine si tous les éléments respectent les seuils du référentiel de référence.
+def statut_global(ouvrage: Ouvrage) -> bool:
     resultats = verifier_ouvrage(ouvrage, ouvrage.zoneClimatique)
-    if any(resultat.conforme is False for resultat in resultats):
-        return False
-    if not resultats or any(resultat.conforme is None for resultat in resultats):
-        return None
-    return True
+    return bool(resultats) and all(resultat.conforme for resultat in resultats)
 
 
 # Vérifie les données de localisation et les paramètres thermiques.
@@ -148,11 +144,12 @@ def erreurs_donnees_generales(ouvrage: Ouvrage) -> list[str]:
     erreurs: list[str] = []
     if not ouvrage.emplacement:
         erreurs.append("Choisissez une région et une localité.")
-    if ouvrage.zoneClimatique not in SEUILS_ENVELOPPE:
-        erreurs.append("Sélectionnez une zone climatique valide du référentiel UEMOA (0A, 1A, 2A, 3A, 0B, 1B ou 2B).")
+    if not ouvrage.zoneClimatique:
+        erreurs.append("La zone climatique doit être déterminée automatiquement.")
     if ouvrage.usageBatiment not in USAGES_BATIMENT:
         erreurs.append("Choisissez un usage du bâtiment valide.")
-
+    if ouvrage.tgbv < 0 or ouvrage.tgbv > 45:
+        erreurs.append("Le TGBV doit être compris entre 0 % et 45 %.")
     return erreurs
 
 

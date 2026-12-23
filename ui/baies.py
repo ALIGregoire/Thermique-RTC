@@ -37,8 +37,7 @@ class ProtectionDialog(QDialog):
         layout = construire_dialogue_defilant(self)
 
         note = QLabel(
-            "Pour un débord horizontal, renseignez A, d et r afin de calculer FP = (A + r) / (H + d). "
-            "Les retours latéraux seuls ne disposent pas d'un coefficient Fma dans le tableau 10."
+            "Remplir les informations"
         )
         note.setWordWrap(True)
         note.setObjectName("dialogSubtitle")
@@ -46,27 +45,15 @@ class ProtectionDialog(QDialog):
 
         form = QFormLayout()
         self.type_protection = QComboBox()
-        self.type_protection.addItems(["Débord horizontal", "Store", "Côtés latéraux", "Débord et côtés"])
+        self.type_protection.addItems(["Débord horizontal", "Côtés latéraux", "Débord et côtés"])
         self.profondeur = QDoubleSpinBox()
         self.profondeur.setRange(0, 10)
         self.profondeur.setDecimals(2)
         self.profondeur.setSingleStep(0.05)
         self.profondeur.setSuffix(" m")
         self.profondeur.setValue(0.3)
-        self.distance = QDoubleSpinBox()
-        self.distance.setRange(0, 10)
-        self.distance.setDecimals(2)
-        self.distance.setSingleStep(0.05)
-        self.distance.setSuffix(" m")
-        self.retrait = QDoubleSpinBox()
-        self.retrait.setRange(0, 10)
-        self.retrait.setDecimals(2)
-        self.retrait.setSingleStep(0.05)
-        self.retrait.setSuffix(" m")
         form.addRow("Type de protection *", self.type_protection)
-        form.addRow("Avancée de l'auvent A", self.profondeur)
-        form.addRow("Distance fenêtre-auvent d", self.distance)
-        form.addRow("Retrait du vitrage r", self.retrait)
+        form.addRow("Profondeur (saillie) *", self.profondeur)
         layout.addLayout(form)
         layout.addStretch()
 
@@ -75,8 +62,6 @@ class ProtectionDialog(QDialog):
             if index >= 0:
                 self.type_protection.setCurrentIndex(index)
             self.profondeur.setValue(donnees.get("profondeur", 0.3))
-            self.distance.setValue(donnees.get("distance", 0.0))
-            self.retrait.setValue(donnees.get("retrait", 0.0))
 
         buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
         buttons.button(QDialogButtonBox.Ok).setText("Valider")
@@ -89,8 +74,6 @@ class ProtectionDialog(QDialog):
         self.data = {
             "type": self.type_protection.currentText(),
             "profondeur": self.profondeur.value(),
-            "distance": self.distance.value(),
-            "retrait": self.retrait.value(),
         }
         super().accept()
 
@@ -212,13 +195,11 @@ class BaieDialog(QDialog):
         self.surface_cadre_label = readonly_line()
         self.perimetre_label = readonly_line()
         self.facteur_solaire_label = readonly_line()
-        self.fma_label = readonly_line()
         apercu_form.addRow("Surface totale", self.surface_totale_label)
         apercu_form.addRow("Surface vitrée (Ag)", self.surface_vitree_label)
         apercu_form.addRow("Surface de cadre (Af)", self.surface_cadre_label)
         apercu_form.addRow("Périmètre vitré (lg)", self.perimetre_label)
-        apercu_form.addRow("Facteur solaire g (vitrage)", self.facteur_solaire_label)
-        apercu_form.addRow("Coefficient de masque architectural Fma", self.fma_label)
+        apercu_form.addRow("Facteur solaire final (g)", self.facteur_solaire_label)
         right_col.addWidget(apercu_box)
         right_col.addStretch()
 
@@ -328,11 +309,7 @@ class BaieDialog(QDialog):
         self.surface_cadre_label.setText(f"{apercu.surfaceCadre:.2f} m²")
         self.perimetre_label.setText(f"{apercu.perimetreVitrage:.2f} m  (ψ={vitrage['psi']:.2f})")
         self.facteur_solaire_label.setText(f"{apercu.facteurSolaire:.3f}")
-        self.fma_label.setText(f"{apercu.facteurMasqueArchitectural:.3f}")
-        uw = apercu.uwCalcule
-        self.uw_label.setText(
-            f"{uw:.2f} W/(m²·K)" if uw is not None else "Valeur Uw fabricant requise"
-        )
+        self.uw_label.setText(f"{apercu.coefficient:.2f} W/(m²·K)")
 
         has_reference = bool(self.reference.text().strip())
         self.error.setText("" if has_reference else "La référence est obligatoire.")
@@ -373,7 +350,7 @@ class BaiePage(SectionPage):
 
     data_changed = Signal()
 
-    ENTETES = ["Référence", "Orientation", "Type de vitrage", "Type de cadre", "Uw", "Facteur solaire (g)", "Conforme"]
+    ENTETES = ["Référence", "Orientation", "Type de vitrage", "Type de cadre", "Uw", "Facteur solaire (g)", "Résultat RTCM"]
 
     def __init__(self, projet: ProjetThermique) -> None:
         super().__init__("Baies vitrées")

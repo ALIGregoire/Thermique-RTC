@@ -51,11 +51,23 @@ def resistance_globale_reglementaire(paroi: ParoiOpaque, horizontal: bool) -> fl
     rse = resistance_superficielle_exterieure(paroi, horizontal)
     return paroi.resistance_totale + rsi + rse
 
-# Le guide togolais (annexe de l'arrêté 731/2024, équation 3) définit
-# U = 1 / somme(Ri). Les résistances des couches sont calculées par e/lambda ;
-# les ponts thermiques sont explicitement exclus de cette formule.
+# Calcule le coefficient U réglementaire à partir de la résistance globale.
 def coefficient_reglementaire(paroi: ParoiOpaque, horizontal: bool) -> float:
-    r = paroi.resistance_totale
+    # U réglementaire = 1 / (R paroi + Rsi + Rse).
+    r = resistance_globale_reglementaire(paroi, horizontal)
     if r <= 0:
-        raise ValueError("Impossible de calculer U : la résistance totale doit être positive.")
-    return 1.0 / r
+        raise ValueError(f"Impossible de calculer le coefficient de ce paroi car la reistance est nulle")
+    return 1 / r 
+
+
+# Classe le TGBV dans la tranche utilisée pour choisir les seuils.
+def tranche_tgbv(tgbv_pourcentage: float) -> str:
+    if tgbv_pourcentage <= 15:
+        return "<=15"
+    if tgbv_pourcentage <= 25:
+        return "16-25"
+    if tgbv_pourcentage <= 35:
+        return "26-35"
+    if tgbv_pourcentage <= 45:
+        return "36-45"
+    raise ValueError(f"TGBV = {tgbv_pourcentage}% hors plage couverte par le règlement (max 45%)")
