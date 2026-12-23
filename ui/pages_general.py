@@ -59,8 +59,8 @@ class IntroductionPage(SectionPage):
         logo_layout.addWidget(logo)
 
         subtitle = QLabel(
-            "ThermoRTC est un logiciel de bureau qui permet de vérifier la conformité "
-            "thermique réglementaire (RTC) d’un bâtiment : il guide l’utilisateur à travers "
+            "ThermoRTC est un logiciel de bureau qui permet de comparer les caractéristiques thermiques "
+            "d’un bâtiment aux seuils du référentiel RTCM de référence : il guide l’utilisateur à travers "
             "la création d’un projet, la saisie des données générales de l’ouvrage puis la "
             "description détaillée de son enveloppe thermique et baies vitrées."
         )
