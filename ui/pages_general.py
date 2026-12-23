@@ -59,8 +59,8 @@ class IntroductionPage(SectionPage):
         logo_layout.addWidget(logo)
 
         subtitle = QLabel(
-            "ThermoRTC est un logiciel de bureau qui permet de comparer les caractéristiques thermiques "
-            "d’un bâtiment aux seuils du référentiel RTCM de référence : il guide l’utilisateur à travers "
+            "ThermoRTC est un logiciel de bureau qui permet de vérifier la conformité "
+            "thermique réglementaire (RTC) d’un bâtiment : il guide l’utilisateur à travers "
             "la création d’un projet, la saisie des données générales de l’ouvrage puis la "
             "description détaillée de son enveloppe thermique et baies vitrées."
         )
@@ -152,7 +152,7 @@ class GeneralDataPage(SectionPage):
 
     def _check_tgbv(self, value: float) -> None:
         if value > 45:
-            self.banner.show_message("Le TGBV dépasse la plage couverte par les données RTCM de référence (0 à 45 %).")
+            self.banner.show_message("Le TGBV ne peut pas dépasser 45 %. Le taux des baies vitrée est compris entre 0.00 et 45 %.")
             self.tgbv.blockSignals(True)
             self.tgbv.setValue(45)
             self.tgbv.blockSignals(False)

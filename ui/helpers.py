@@ -90,15 +90,15 @@ def format_zone(zone_code: str) -> str:
     return zone_code.replace("_", " ")
 
 
-# Prépare les seuils et les libellés du référentiel RTCM de référence affichés dans l'interface.
+# Prépare les seuils et les libellés réglementaires affichés dans l'interface.
 def regulatory_info(ouvrage: Ouvrage, type_element: str) -> dict[str, str]:
-    """Rassemble les informations du référentiel RTCM de référence à afficher pour un type d'élément."""
+    """Rassemble les informations réglementaires à afficher pour un type d'élément."""
     coefficient_texte = "Renseignez d'abord les données générales."
     facteur_solaire_texte = "Renseignez d'abord les données générales."
     try:
         limite = valeur_limite(type_element, ouvrage)
         if limite is None:
-            coefficient_texte = "Aucun seuil de référence défini pour cette configuration."
+            coefficient_texte = "Aucune limite réglementaire applicable pour cette configuration."
         else:
             operateur = "supérieur ou égal à" if type_element in {"sol", "pilotis"} else "inférieur ou égal à"
             coefficient_texte = f"{libelle_valeur(type_element)} {operateur} {limite}"
@@ -122,7 +122,7 @@ def load_stylesheet() -> str:
 
 
 def status_item(conforme: bool) -> QTableWidgetItem:
-    item = QTableWidgetItem("Seuil respecté" if conforme else "Seuil dépassé")
+    item = QTableWidgetItem("Conforme" if conforme else "Non conforme")
     item.setTextAlignment(Qt.AlignCenter)
     item.setIcon(fa_icon("fa5s.check-circle" if conforme else "fa5s.times-circle", COLOR_WHITE if conforme else COLOR_ERROR))
     item.setForeground(QColor(COLOR_SUCCESS if conforme else COLOR_ERROR))

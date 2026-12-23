@@ -25,7 +25,7 @@ class Ouvrage:
     emplacement: str = ""
     zoneClimatique: str = ""
     usageBatiment: str = ""
-    tgbv: float = 0.0  # Champ historique conservé pour lire les anciens projets; non utilisé par le référentiel togolais.
+    tgbv: float = 0.0
     maitreOuvrage: MaitreOuvrage = field(default_factory=lambda: MaitreOuvrage(None, "", "", "", "", ""))
     signataire: Signataire = field(default_factory=lambda: Signataire(None, "", "", "", "", ""))
     mur: list[Mur] = field(default_factory=list)

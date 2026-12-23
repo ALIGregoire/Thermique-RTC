@@ -101,7 +101,7 @@ def _ecrire(cell, morceaux, taille=9, alignement=WD_ALIGN_PARAGRAPH.CENTER, gras
 
 
 class ReportPage(SectionPage):
-    """Page finale : affiche la fiche technique (fiche de comparaison au référentiel RTCM de référence)
+    """Page finale : affiche la fiche technique (formulaire de controle de conformite RTC)
     et permet de l'imprimer ou de l'exporter en PDF/Word, avec la meme mise en page."""
 
     def __init__(self, projet: ProjetThermique) -> None:
@@ -260,7 +260,7 @@ class ReportPage(SectionPage):
 
         details = []
         if non_conformes:
-            etat, libelle = "non_conforme", "DÉPASSEMENT DE SEUIL"
+            etat, libelle = "non_conforme", "NON CONFORME"
             couleur, fond = COULEUR_NON, FOND_NON
         elif total == 0:
             etat, libelle = "indetermine", "INDÉTERMINÉ"
@@ -276,7 +276,7 @@ class ReportPage(SectionPage):
             details.append("Vérification impossible (couches ou données manquantes) — "
                            + texte(incalculables) + ".")
         else:
-            etat, libelle = "conforme", "SEUILS RESPECTÉS"
+            etat, libelle = "conforme", "CONFORME"
             couleur, fond = COULEUR_OUI, FOND_OUI
         return {
             "etat": etat, "libelle": libelle, "couleur": couleur, "fond": fond,
@@ -404,7 +404,6 @@ class ReportPage(SectionPage):
         lignes = [
             f'<tr><td colspan="4" bgcolor="#{VERT}" align="center" {td}>'
             f'<b><span style="font-size:12pt;">Identification du projet</span></b></td></tr>',
-            f'<tr><td colspan="4" bgcolor="#fff7ed" {td}><b>Note :</b> les seuils comparés proviennent du RTCM marocain (référence ADEREE). Ils sont indicatifs dans ce logiciel et ne constituent pas une attestation de conformité à la réglementation togolaise ou à celle d’un autre pays.</td></tr>',
             f'<tr><td colspan="2" {td}>Intitulé : {e(ident["intitule"])}</td>'
             f'<td colspan="2" {td}>Emplacement : {e(ident["emplacement"])}</td></tr>',
             f'<tr><td colspan="2" {td}>{bloc(ident["mo"])}</td>'
@@ -413,8 +412,8 @@ class ReportPage(SectionPage):
             f'<td colspan="2" valign="middle" {td}>Zone climatique : {e(ident["zone"])}</td></tr>',
             f'<tr><td width="{largeurs[0]}" bgcolor="#{VERT}" align="center" {td}><b>Description</b></td>'
             f'<td width="{largeurs[1]}" bgcolor="#{VERT}" align="center" {td}><b>Valeur projet</b></td>'
-            f'<td width="{largeurs[2]}" bgcolor="#{VERT}" align="center" {td}><b>Seuil du RTCM<br>de référence</b></td>'
-            f'<td width="{largeurs[3]}" bgcolor="#{VERT}" align="center" {td}><b>Résultat</b></td></tr>',
+            f'<td width="{largeurs[2]}" bgcolor="#{VERT}" align="center" {td}><b>Valeur limite<br>réglementaire</b></td>'
+            f'<td width="{largeurs[3]}" bgcolor="#{VERT}" align="center" {td}><b>Conformité</b></td></tr>',
         ]
         for categorie in categories:
             lignes.append(
@@ -463,7 +462,7 @@ class ReportPage(SectionPage):
             f'<tr><td colspan="4" bgcolor="#{BLEU}" {td}><b>Statut global du projet</b></td></tr>'
         )
         lignes.append(
-            f'<tr><td colspan="2" valign="middle" {td}><b>Comparaison au référentiel RTCM de référence</b></td>'
+            f'<tr><td colspan="2" valign="middle" {td}><b>Conformité du projet à la RTC</b></td>'
             f'<td colspan="2" align="center" valign="middle" bgcolor="#{statut["fond"]}" {td}>'
             f'<b><span style="font-size:12pt; color:#{statut["couleur"]};">{e(statut["libelle"])}</span></b></td></tr>'
         )
@@ -568,7 +567,7 @@ class ReportPage(SectionPage):
             painter.end()
 
     def _dessiner_filigrane(self, painter: QPainter, page_rect: QRectF, conforme: bool) -> None:
-        texte = "Seuils respectés" if conforme else "Dépassement de seuil"
+        texte = "Conforme" if conforme else "Non conforme"
         couleur = QColor("#15803d") if conforme else QColor("#dc2626")
 
         angle = -45
@@ -626,12 +625,6 @@ class ReportPage(SectionPage):
         normal.paragraph_format.space_after = Pt(0)
 
         ident = self._identification(ouvrage)
-        avertissement = doc.add_paragraph(
-            "NOTE : les seuils comparés proviennent du RTCM marocain (référence ADEREE). "
-            "Ils sont indicatifs dans ce logiciel et ne constituent pas une attestation de conformité "
-            "à la réglementation togolaise ou à celle d’un autre pays."
-        )
-        avertissement.paragraph_format.space_after = Pt(6)
         table = doc.add_table(rows=5, cols=4)
         table.alignment = WD_TABLE_ALIGNMENT.CENTER
         table.autofit = False
@@ -685,7 +678,7 @@ class ReportPage(SectionPage):
                 [[("Zone climatique : ", False, None), (ident["zone"], False, None)]],
                 alignement=WD_ALIGN_PARAGRAPH.LEFT)
 
-        entetes = [["Description"], ["Valeur projet"], ["Seuil RTCM", "de référence"], ["Résultat"]]
+        entetes = [["Description"], ["Valeur projet"], ["Valeur limite", "réglementaire"], ["Conformité"]]
         for cell, lignes_entete in zip(table.rows[4].cells, entetes):
             _ecrire(cell, [[(t, True, None)] for t in lignes_entete])
             _ombrer_cellule(cell, VERT)
@@ -706,7 +699,7 @@ class ReportPage(SectionPage):
                         garder_avec_suivant=garder)
                 _ecrire(cells[1], [[(ligne["valeur"], False, None)]], garder_avec_suivant=garder)
                 _ecrire(cells[2], [[(ligne["limite"], False, None)]], garder_avec_suivant=garder)
-                _ecrire(cells[3], [[("Seuil respecté" if conf else "Seuil dépassé", True, COULEUR_OUI if conf else COULEUR_NON)]],
+                _ecrire(cells[3], [[("Conforme" if conf else "Non conforme", True, COULEUR_OUI if conf else COULEUR_NON)]],
                         garder_avec_suivant=garder)
                 if composition is None:
                     continue
@@ -738,7 +731,7 @@ class ReportPage(SectionPage):
         _ombrer_cellule(bandeau, BLEU)
 
         row = nouvelle_ligne(454)
-        _ecrire(fusionner(row, 0, 1), [[("Comparaison au référentiel RTCM de référence", True, None)]],
+        _ecrire(fusionner(row, 0, 1), [[("Conformité du projet à la RTC", True, None)]],
                 alignement=WD_ALIGN_PARAGRAPH.LEFT, garder_avec_suivant=bool(statut["details"]))
         cell_statut = fusionner(row, 2, 3)
         _ecrire(cell_statut, [[(statut["libelle"], True, statut["couleur"])]], taille=12,

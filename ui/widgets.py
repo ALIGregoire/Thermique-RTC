@@ -116,12 +116,14 @@ class RegulatoryInfoBox(QGroupBox):
         form = QFormLayout(self)
         self.zone_value = QLabel("-")
         self.usage_value = QLabel("-")
+        self.tgbv_value = QLabel("-")
         self.coefficient_value = QLabel("-")
         self.coefficient_value.setWordWrap(True)
         self.facteur_solaire_value = QLabel("-")
         self.facteur_solaire_value.setWordWrap(True)
         form.addRow("Zone climatique", self.zone_value)
         form.addRow("Usage du bâtiment", self.usage_value)
+        form.addRow("Taux global des baies vitrées (TGBV)", self.tgbv_value)
         form.addRow("Coefficient de transmission thermique (W/m²·K)", self.coefficient_value)
         form.addRow("Facteur solaire (FS)", self.facteur_solaire_value)
         self.facteur_solaire_row = form.rowCount() - 1
@@ -132,6 +134,7 @@ class RegulatoryInfoBox(QGroupBox):
         infos = regulatory_info(ouvrage, type_element)
         self.zone_value.setText(infos["zone"])
         self.usage_value.setText(infos["usage"])
+        self.tgbv_value.setText(infos["tgbv"])
         self.coefficient_value.setText(infos["coefficient"])
         self.facteur_solaire_value.setText(infos["facteur_solaire"])
         est_baie = type_element == "baie"

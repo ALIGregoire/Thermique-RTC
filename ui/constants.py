@@ -44,8 +44,6 @@ PAGE_TITLES = [
     "Planchers sur sol plein",
     "Planchers sur pilotis",
     "Baies vitrées",
-    "Vue 3D",
-    "Approche performantielle",
     "Fiche technique",
 ]
 

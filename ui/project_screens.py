@@ -128,25 +128,7 @@ class NewProjectDialog(QDialog):
     # Valide le nom et l'emplacement du nouveau fichier projet.
     def accept(self) -> None:
         nom = self.nom.text().strip() or "nouveau"
-        caracteres_interdits = '<>:"/\\\\|?*'
-        noms_reserves_windows = {"CON", "PRN", "AUX", "NUL"}
-        noms_reserves_windows.update(f"COM{i}" for i in range(1, 10))
-        noms_reserves_windows.update(f"LPT{i}" for i in range(1, 10))
-        if (
-            any(caractere in nom for caractere in caracteres_interdits)
-            or any(ord(caractere) < 32 for caractere in nom)
-            or nom in {".", ".."}
-            or ".." in nom
-            or nom.endswith((" ", "."))
-            or nom.split(".")[0].upper() in noms_reserves_windows
-        ):
-            from PySide6.QtWidgets import QMessageBox
-            QMessageBox.warning(
-                self, "Nom de projet invalide",
-                "Utilisez un nom simple, sans chemin, sans '..' ni caractère interdit."
-            )
-            return
-        dossier = Path(self.emplacement.text() or str(PROJECTS_DIR)).expanduser().resolve()
+        dossier = Path(self.emplacement.text() or str(PROJECTS_DIR))
         chemin = dossier / f"{nom}.trm"
         if chemin.exists() and not self._remplacement_confirme:
             self.banner.show_confirm(

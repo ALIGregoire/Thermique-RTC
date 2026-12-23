@@ -1,7 +1,7 @@
 {
-  "_avertissement": "Les seuils de référence de ce fichier proviennent du Règlement Thermique de Construction au Maroc (RTCM) et des données ADEREE. Ils sont utilisés comme base technique de comparaison dans ThermoRTC et ne doivent pas être présentés comme des exigences réglementaires applicables au Togo ou dans un autre pays sans validation juridique et technique indépendante.",
+  "_avertissement": "Ces valeurs proviennent du Règlement Thermique de Construction au Maroc (RTCM, ADEREE). Elles sont utilisées ICI COMME REFERENCE PROVISOIRE en l'absence du texte officiel de l'arrêté togolais. A remplacer dès que les seuils togolais officiels sont disponibles.",
   "mapping_zones_togo": {
-    "_note": "Correspondance climatique interne du projet entre les cinq régions administratives et les cinq zones de calcul. Cette correspondance sert au classement des projets et ne constitue pas un zonage réglementaire officiel.",
+    "_note": "Les zones qui partagent le meme climat (Centrale, Kara, Savane : climat tropical de type savane) utilisent exactement les memes seuils reglementaires (voir 'seuils' plus bas) : Zone_3 = Zone_4 = Zone_5.",
     "Zone_1": {
       "zone_ref": "Z1",
       "region_ref": "Maritime",
@@ -32,11 +32,11 @@
     "_note": "Coefficients d'echange thermique superficiel par defaut (en W/m2.K). La resistance superficielle correspondante est calculee automatiquement par le logiciel (R = 1 / h). Ces valeurs par defaut peuvent etre modifiees element par element par l'utilisateur.",
     "paroi_verticale": {
       "h_interieur": 7.7,
-      "h_exterieur": 25
+      "h_exterieur": 25.0
     },
     "paroi_horizontale": {
       "h_interieur": 5.56,
-      "h_exterieur": 25
+      "h_exterieur": 25.0
     }
   },
   "seuils": {
@@ -114,7 +114,7 @@
           "u_toiture_max": 0.65,
           "u_mur_max": 0.8,
           "u_vitrage_max": 3.3,
-          "r_plancher_min": 1,
+          "r_plancher_min": 1.0,
           "fs_nord_max": null,
           "fs_autres_max": null
         },
@@ -122,7 +122,7 @@
           "u_toiture_max": 0.65,
           "u_mur_max": 0.7,
           "u_vitrage_max": 3.3,
-          "r_plancher_min": 1,
+          "r_plancher_min": 1.0,
           "fs_nord_max": null,
           "fs_autres_max": 0.7
         },
@@ -130,7 +130,7 @@
           "u_toiture_max": 0.55,
           "u_mur_max": 0.6,
           "u_vitrage_max": 2.6,
-          "r_plancher_min": 1,
+          "r_plancher_min": 1.0,
           "fs_nord_max": 0.6,
           "fs_autres_max": 0.4
         },
@@ -138,7 +138,7 @@
           "u_toiture_max": 0.49,
           "u_mur_max": 0.55,
           "u_vitrage_max": 1.9,
-          "r_plancher_min": 1,
+          "r_plancher_min": 1.0,
           "fs_nord_max": 0.5,
           "fs_autres_max": 0.3
         }
@@ -148,7 +148,7 @@
           "u_toiture_max": 0.65,
           "u_mur_max": 0.8,
           "u_vitrage_max": 3.3,
-          "r_plancher_min": 1,
+          "r_plancher_min": 1.0,
           "fs_nord_max": null,
           "fs_autres_max": null
         },
@@ -156,7 +156,7 @@
           "u_toiture_max": 0.65,
           "u_mur_max": 0.7,
           "u_vitrage_max": 3.3,
-          "r_plancher_min": 1,
+          "r_plancher_min": 1.0,
           "fs_nord_max": null,
           "fs_autres_max": 0.7
         },
@@ -164,7 +164,7 @@
           "u_toiture_max": 0.55,
           "u_mur_max": 0.6,
           "u_vitrage_max": 2.6,
-          "r_plancher_min": 1,
+          "r_plancher_min": 1.0,
           "fs_nord_max": 0.6,
           "fs_autres_max": 0.4
         },
@@ -172,7 +172,7 @@
           "u_toiture_max": 0.49,
           "u_mur_max": 0.55,
           "u_vitrage_max": 1.9,
-          "r_plancher_min": 1,
+          "r_plancher_min": 1.0,
           "fs_nord_max": 0.5,
           "fs_autres_max": 0.3
         }
@@ -182,7 +182,7 @@
           "u_toiture_max": 0.65,
           "u_mur_max": 0.8,
           "u_vitrage_max": 3.3,
-          "r_plancher_min": 1,
+          "r_plancher_min": 1.0,
           "fs_nord_max": null,
           "fs_autres_max": null
         },
@@ -190,7 +190,7 @@
           "u_toiture_max": 0.65,
           "u_mur_max": 0.7,
           "u_vitrage_max": 3.3,
-          "r_plancher_min": 1,
+          "r_plancher_min": 1.0,
           "fs_nord_max": null,
           "fs_autres_max": 0.7
         },
@@ -198,7 +198,7 @@
           "u_toiture_max": 0.55,
           "u_mur_max": 0.6,
           "u_vitrage_max": 2.6,
-          "r_plancher_min": 1,
+          "r_plancher_min": 1.0,
           "fs_nord_max": 0.6,
           "fs_autres_max": 0.4
         },
@@ -206,7 +206,7 @@
           "u_toiture_max": 0.49,
           "u_mur_max": 0.55,
           "u_vitrage_max": 1.9,
-          "r_plancher_min": 1,
+          "r_plancher_min": 1.0,
           "fs_nord_max": 0.5,
           "fs_autres_max": 0.3
         }
@@ -286,7 +286,7 @@
           "u_toiture_max": 0.65,
           "u_mur_max": 0.8,
           "u_vitrage_max": 3.3,
-          "r_plancher_min": 1,
+          "r_plancher_min": 1.0,
           "fs_nord_max": null,
           "fs_autres_max": null
         },
@@ -294,7 +294,7 @@
           "u_toiture_max": 0.65,
           "u_mur_max": 0.7,
           "u_vitrage_max": 3.3,
-          "r_plancher_min": 1,
+          "r_plancher_min": 1.0,
           "fs_nord_max": null,
           "fs_autres_max": 0.7
         },
@@ -302,7 +302,7 @@
           "u_toiture_max": 0.55,
           "u_mur_max": 0.6,
           "u_vitrage_max": 2.6,
-          "r_plancher_min": 1,
+          "r_plancher_min": 1.0,
           "fs_nord_max": 0.6,
           "fs_autres_max": 0.4
         },
@@ -310,7 +310,7 @@
           "u_toiture_max": 0.49,
           "u_mur_max": 0.55,
           "u_vitrage_max": 1.9,
-          "r_plancher_min": 1,
+          "r_plancher_min": 1.0,
           "fs_nord_max": 0.5,
           "fs_autres_max": 0.3
         }
@@ -320,7 +320,7 @@
           "u_toiture_max": 0.65,
           "u_mur_max": 0.8,
           "u_vitrage_max": 3.3,
-          "r_plancher_min": 1,
+          "r_plancher_min": 1.0,
           "fs_nord_max": null,
           "fs_autres_max": null
         },
@@ -328,7 +328,7 @@
           "u_toiture_max": 0.65,
           "u_mur_max": 0.7,
           "u_vitrage_max": 3.3,
-          "r_plancher_min": 1,
+          "r_plancher_min": 1.0,
           "fs_nord_max": null,
           "fs_autres_max": 0.7
         },
@@ -336,7 +336,7 @@
           "u_toiture_max": 0.55,
           "u_mur_max": 0.6,
           "u_vitrage_max": 2.6,
-          "r_plancher_min": 1,
+          "r_plancher_min": 1.0,
           "fs_nord_max": 0.6,
           "fs_autres_max": 0.4
         },
@@ -344,7 +344,7 @@
           "u_toiture_max": 0.49,
           "u_mur_max": 0.55,
           "u_vitrage_max": 1.9,
-          "r_plancher_min": 1,
+          "r_plancher_min": 1.0,
           "fs_nord_max": 0.5,
           "fs_autres_max": 0.3
         }
@@ -354,7 +354,7 @@
           "u_toiture_max": 0.65,
           "u_mur_max": 0.8,
           "u_vitrage_max": 3.3,
-          "r_plancher_min": 1,
+          "r_plancher_min": 1.0,
           "fs_nord_max": null,
           "fs_autres_max": null
         },
@@ -362,7 +362,7 @@
           "u_toiture_max": 0.65,
           "u_mur_max": 0.7,
           "u_vitrage_max": 3.3,
-          "r_plancher_min": 1,
+          "r_plancher_min": 1.0,
           "fs_nord_max": null,
           "fs_autres_max": 0.7
         },
@@ -370,7 +370,7 @@
           "u_toiture_max": 0.55,
           "u_mur_max": 0.6,
           "u_vitrage_max": 2.6,
-          "r_plancher_min": 1,
+          "r_plancher_min": 1.0,
           "fs_nord_max": 0.6,
           "fs_autres_max": 0.4
         },
@@ -378,7 +378,7 @@
           "u_toiture_max": 0.49,
           "u_mur_max": 0.55,
           "u_vitrage_max": 1.9,
-          "r_plancher_min": 1,
+          "r_plancher_min": 1.0,
           "fs_nord_max": 0.5,
           "fs_autres_max": 0.3
         }

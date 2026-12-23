@@ -40,9 +40,9 @@ def _cle_usage_reglementaire(usage_batiment: str) -> str:
 class ResultatConformite:
     element: str
     critere: str
-    valeur_calcule: float | None
-    valeur_limite: float | None
-    conforme: bool | None
+    valeur_calcule: float
+    valeur_limite: float
+    conforme: bool
     detail: list[str] = field(default_factory=list)
 
 
@@ -59,7 +59,7 @@ def _seuil_pour(usage_batiment: str, zone: str, tgbv_pct: float) -> dict:
 def seuil_pour(usage_batiment: str, zone: str, tgbv_pct: float) -> dict:
     return _seuil_pour(usage_batiment, zone, tgbv_pct)
 
-# Vérifie le coefficient U de la toiture face au seuil RTCM de référence.
+# Vérifie le coefficient U de la toiture face au seuil réglementaire.
 def verifier_toiture(toiture: Toiture, usage: str, zone: str, tgbv_pct: float, ) -> ResultatConformite:
     seuils = _seuil_pour(usage, zone, tgbv_pct)
     u_calcule = coefficient_reglementaire(toiture, horizontal = True)
@@ -124,7 +124,7 @@ def verifier_baie_vitree(baieVitree: BaieVitree, usage: str, zone: str, tgbv_pct
     limite_fs = seuils[cle_fs]
     conforme_fs = (limite_fs is None) or (baieVitree.facteurSolaire <= limite_fs)
 
-    # Une baie respecte le référentiel RTCM de référence si U et le facteur solaire sont conformes.
+    # Une baie respecte le règlement si U et le facteur solaire sont conformes.
     conforme = conforme_u and conforme_fs
     baieVitree.estConforme = conforme
     details = []
@@ -138,8 +138,7 @@ def verifier_baie_vitree(baieVitree: BaieVitree, usage: str, zone: str, tgbv_pct
         critere=f"Baie vitrée (U={baieVitree.coefficient}, FS={baieVitree.facteurSolaire}, orientation={baieVitree.orientation})",
         valeur_calcule= u_calcule,
         valeur_limite= limite_u,
-        conforme = conforme,
-        detail=details,
+        conforme = conforme
     )
 
 # Regroupe les résultats de conformité de tous les éléments du bâtiment.
