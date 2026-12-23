@@ -99,7 +99,7 @@ def texte_limite_facteur_solaire(ouvrage: Ouvrage) -> str:
 def texte_limite(type_element: str, ouvrage: Ouvrage) -> str:
     limite = valeur_limite(type_element, ouvrage)
     if limite is None:
-        return "Aucune limite reglementaire applicable pour cette configuration."
+        return "Aucun seuil de référence défini pour cette configuration."
     operateur = "superieur ou egal a" if type_element == "sol" else "inferieur ou egal a"
     return f"Seuil du référentiel RTCM de référence : {libelle_valeur(type_element)} {operateur} {limite}"
 
