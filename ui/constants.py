@@ -27,6 +27,14 @@ LOCALITES = {
     ),
 }
 
+ZONE_PAR_REGION = {
+    "Maritime": "Zone_1",
+    "Plateaux": "Zone_2",
+    "Centrale": "Zone_3",
+    "Kara": "Zone_4",
+    "Savane": "Zone_5",
+}
+
 PAGE_TITLES = [
     "Introduction",
     "Données générales",
