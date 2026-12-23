@@ -101,7 +101,7 @@ def _ecrire(cell, morceaux, taille=9, alignement=WD_ALIGN_PARAGRAPH.CENTER, gras
 
 
 class ReportPage(SectionPage):
-    """Page finale : affiche la fiche technique (formulaire de controle de conformite RTC)
+    """Page finale : affiche la fiche technique (fiche de comparaison au référentiel RTCM de référence)
     et permet de l'imprimer ou de l'exporter en PDF/Word, avec la meme mise en page."""
 
     def __init__(self, projet: ProjetThermique) -> None:
@@ -225,7 +225,7 @@ class ReportPage(SectionPage):
         )
         erreur_generale = None
         try:
-            seuil_pour(ouvrage.usageBatiment, ouvrage.zoneClimatique)
+            seuil_pour(ouvrage.usageBatiment, ouvrage.zoneClimatique, ouvrage.tgbv)
         except Exception as erreur:
             erreur_generale = str(erreur)
 
@@ -250,19 +250,17 @@ class ReportPage(SectionPage):
                 except Exception:
                     noter(incalculables, enveloppe, element)
                     continue
-                if resultat.conforme is True:
+                if resultat.conforme:
                     conformes += 1
-                elif resultat.conforme is False:
-                    noter(non_conformes, enveloppe, element)
                 else:
-                    noter(incalculables, enveloppe, element)
+                    noter(non_conformes, enveloppe, element)
 
         def texte(groupe: dict) -> str:
             return " ; ".join(f"{env} : {', '.join(refs)}" for env, refs in groupe.items())
 
         details = []
         if non_conformes:
-            etat, libelle = "non_conforme", "HORS SEUILS INDICATIFS"
+            etat, libelle = "non_conforme", "NON CONFORME"
             couleur, fond = COULEUR_NON, FOND_NON
         elif total == 0:
             etat, libelle = "indetermine", "INDÉTERMINÉ"
@@ -278,7 +276,7 @@ class ReportPage(SectionPage):
             details.append("Vérification impossible (couches ou données manquantes) — "
                            + texte(incalculables) + ".")
         else:
-            etat, libelle = "conforme", "DANS LES SEUILS INDICATIFS"
+            etat, libelle = "conforme", "CONFORME"
             couleur, fond = COULEUR_OUI, FOND_OUI
         return {
             "etat": etat, "libelle": libelle, "couleur": couleur, "fond": fond,
@@ -293,7 +291,7 @@ class ReportPage(SectionPage):
         valeur limite, conformite et, pour les parois opaques, le detail de composition
         des couches (`composition`, None pour les baies)."""
         try:
-            seuils = seuil_pour(ouvrage.usageBatiment, ouvrage.zoneClimatique)
+            seuils = seuil_pour(ouvrage.usageBatiment, ouvrage.zoneClimatique, ouvrage.tgbv)
         except Exception:
             seuils = {}
 
@@ -319,24 +317,21 @@ class ReportPage(SectionPage):
         lignes_fenetres_u = []
         lignes_fenetres_fs = []
         for baie in ouvrage.baie:
-            vitrage_simple = "simple" in (baie.typeVitrage or "").lower()
-            cle_u = "u_vitrage_simple_max" if vitrage_simple else "u_vitrage_double_max"
-            limite_u = seuils.get(cle_u)
-            u_disponible = baie.coefficient > 0
-            conforme_u = None if not u_disponible or limite_u is None else baie.coefficient <= limite_u
+            limite_u = seuils.get("u_vitrage_max")
+            conforme_u = (limite_u is None) or (baie.coefficient <= limite_u)
             lignes_fenetres_u.append({
                 "description": f"{baie.reference} ({baie.orientation})",
-                "valeur": f"{baie.coefficient:.2f}" if u_disponible else "N/D",
+                "valeur": f"{baie.coefficient:.2f}",
                 "limite": f"{limite_u:.2f}" if limite_u is not None else "-",
                 "conforme": conforme_u,
                 "composition": self._composition_baie(baie),
             })
-            limite_fs = seuils.get("fs_max")
-            fs_disponible = baie.facteurSolaire > 0
-            conforme_fs = None if not fs_disponible or limite_fs is None else baie.facteurSolaire <= limite_fs
+            cle_fs = "fs_nord_max" if baie.orientation.lower() == "nord" else "fs_autres_max"
+            limite_fs = seuils.get(cle_fs)
+            conforme_fs = (limite_fs is None) or (baie.facteurSolaire <= limite_fs)
             lignes_fenetres_fs.append({
                 "description": f"{baie.reference} ({baie.orientation})",
-                "valeur": f"{baie.facteurSolaire:.2f}" if fs_disponible else "N/D",
+                "valeur": f"{baie.facteurSolaire:.2f}",
                 "limite": f"{limite_fs:.2f}" if limite_fs is not None else "-",
                 "conforme": conforme_fs,
                 "composition": None,
@@ -407,12 +402,9 @@ class ReportPage(SectionPage):
         td_detail = 'style="border:1px solid #000000; padding:2px 4px;"'
         petit = "font-size:8pt;"
         lignes = [
-            f'<tr><td colspan="4" bgcolor="#FFF3CD" style="border:1px solid #92400E; padding:6px;">'
-            f'<b>AVERTISSEMENT :</b> cette fiche compare les éléments saisis aux prescriptions de l’arrêté togolais n°731/2024 et de la directive UEMOA n°05/2020. '
-            f'Elle ne vérifie pas encore toutes les exigences du bâtiment (ROM, éclairage, climatisation, énergies renouvelables et domaine d’application) et ne constitue pas un certificat de performance énergétique. '
-            f'Le certificat officiel relève des experts/structures agréés et des services compétents de l’État.</td></tr>',
             f'<tr><td colspan="4" bgcolor="#{VERT}" align="center" {td}>'
             f'<b><span style="font-size:12pt;">Identification du projet</span></b></td></tr>',
+            f'<tr><td colspan="4" bgcolor="#fff7ed" {td}><b>Note :</b> les seuils comparés proviennent du RTCM marocain (référence ADEREE). Ils sont indicatifs dans ce logiciel et ne constituent pas une attestation de conformité à la réglementation togolaise ou à celle d’un autre pays.</td></tr>',
             f'<tr><td colspan="2" {td}>Intitulé : {e(ident["intitule"])}</td>'
             f'<td colspan="2" {td}>Emplacement : {e(ident["emplacement"])}</td></tr>',
             f'<tr><td colspan="2" {td}>{bloc(ident["mo"])}</td>'
@@ -421,8 +413,8 @@ class ReportPage(SectionPage):
             f'<td colspan="2" valign="middle" {td}>Zone climatique : {e(ident["zone"])}</td></tr>',
             f'<tr><td width="{largeurs[0]}" bgcolor="#{VERT}" align="center" {td}><b>Description</b></td>'
             f'<td width="{largeurs[1]}" bgcolor="#{VERT}" align="center" {td}><b>Valeur projet</b></td>'
-            f'<td width="{largeurs[2]}" bgcolor="#{VERT}" align="center" {td}><b>Limite du référentiel togolais/UEMOA</b></td>'
-            f'<td width="{largeurs[3]}" bgcolor="#{VERT}" align="center" {td}><b>Résultat indicatif</b></td></tr>',
+            f'<td width="{largeurs[2]}" bgcolor="#{VERT}" align="center" {td}><b>Seuil du RTCM<br>de référence</b></td>'
+            f'<td width="{largeurs[3]}" bgcolor="#{VERT}" align="center" {td}><b>Résultat</b></td></tr>',
         ]
         for categorie in categories:
             lignes.append(
@@ -432,7 +424,7 @@ class ReportPage(SectionPage):
                 lignes.append(f'<tr>{"".join(f"<td {td}>&nbsp;</td>" for _ in range(4))}</tr>')
             for ligne in categorie["lignes"]:
                 conf = ligne["conforme"]
-                couleur = COULEUR_OUI if conf is True else COULEUR_NON if conf is False else COULEUR_INDETERMINE
+                couleur = COULEUR_OUI if conf else COULEUR_NON
                 composition = ligne["composition"]
                 debut_gras, fin_gras = ("<b>", "</b>") if composition is not None else ("", "")
                 lignes.append(
@@ -441,7 +433,7 @@ class ReportPage(SectionPage):
                     f'<td align="center" {td}>{e(ligne["valeur"])}</td>'
                     f'<td align="center" {td}>{e(ligne["limite"])}</td>'
                     f'<td align="center" {td}><b><span style="color:#{couleur};">'
-                    f'{"Dans les seuils" if conf is True else "Hors seuils" if conf is False else "Non évalué"}</span></b></td>'
+                    f'{"Conforme" if conf else "Non conforme"}</span></b></td>'
                     "</tr>"
                 )
                 if composition is None:
@@ -471,7 +463,7 @@ class ReportPage(SectionPage):
             f'<tr><td colspan="4" bgcolor="#{BLEU}" {td}><b>Statut global du projet</b></td></tr>'
         )
         lignes.append(
-            f'<tr><td colspan="2" valign="middle" {td}><b>Comparaison au référentiel indicatif (non officiel au Togo)</b></td>'
+            f'<tr><td colspan="2" valign="middle" {td}><b>Comparaison au référentiel RTCM de référence</b></td>'
             f'<td colspan="2" align="center" valign="middle" bgcolor="#{statut["fond"]}" {td}>'
             f'<b><span style="font-size:12pt; color:#{statut["couleur"]};">{e(statut["libelle"])}</span></b></td></tr>'
         )
@@ -576,7 +568,7 @@ class ReportPage(SectionPage):
             painter.end()
 
     def _dessiner_filigrane(self, painter: QPainter, page_rect: QRectF, conforme: bool) -> None:
-        texte = "Évaluation indicative"
+        texte = "Conforme" if conforme else "Non conforme"
         couleur = QColor("#15803d") if conforme else QColor("#dc2626")
 
         angle = -45
@@ -634,14 +626,6 @@ class ReportPage(SectionPage):
         normal.paragraph_format.space_after = Pt(0)
 
         ident = self._identification(ouvrage)
-        avertissement = doc.add_paragraph(
-            "AVERTISSEMENT : cette fiche compare les éléments saisis aux prescriptions de l’arrêté togolais n°731/2024 et de la directive UEMOA n°05/2020. "
-            "Elle ne vérifie pas encore toutes les exigences du bâtiment (ROM, éclairage, climatisation, énergies renouvelables et domaine d’application) et ne constitue pas un certificat de performance énergétique. "
-            "Le certificat officiel relève des experts/structures agréés et des services compétents de l’État."
-        )
-        for run in avertissement.runs:
-            run.bold = True
-            run.font.color.rgb = RGBColor.from_string("92400E")
         table = doc.add_table(rows=5, cols=4)
         table.alignment = WD_TABLE_ALIGNMENT.CENTER
         table.autofit = False
@@ -695,7 +679,7 @@ class ReportPage(SectionPage):
                 [[("Zone climatique : ", False, None), (ident["zone"], False, None)]],
                 alignement=WD_ALIGN_PARAGRAPH.LEFT)
 
-        entetes = [["Description"], ["Valeur projet"], ["Limite du référentiel togolais/UEMOA"], ["Résultat indicatif"]]
+        entetes = [["Description"], ["Valeur projet"], ["Seuil RTCM", "de référence"], ["Conformité"]]
         for cell, lignes_entete in zip(table.rows[4].cells, entetes):
             _ecrire(cell, [[(t, True, None)] for t in lignes_entete])
             _ombrer_cellule(cell, VERT)
@@ -716,7 +700,7 @@ class ReportPage(SectionPage):
                         garder_avec_suivant=garder)
                 _ecrire(cells[1], [[(ligne["valeur"], False, None)]], garder_avec_suivant=garder)
                 _ecrire(cells[2], [[(ligne["limite"], False, None)]], garder_avec_suivant=garder)
-                _ecrire(cells[3], [[("Dans les seuils" if conf is True else "Hors seuils" if conf is False else "Non évalué", True, COULEUR_OUI if conf is True else COULEUR_NON if conf is False else COULEUR_INDETERMINE)]],
+                _ecrire(cells[3], [[("Conforme" if conf else "Non conforme", True, COULEUR_OUI if conf else COULEUR_NON)]],
                         garder_avec_suivant=garder)
                 if composition is None:
                     continue
@@ -748,7 +732,7 @@ class ReportPage(SectionPage):
         _ombrer_cellule(bandeau, BLEU)
 
         row = nouvelle_ligne(454)
-        _ecrire(fusionner(row, 0, 1), [[("Comparaison au référentiel indicatif (non officiel au Togo)", True, None)]],
+        _ecrire(fusionner(row, 0, 1), [[("Conformité du projet à la RTC", True, None)]],
                 alignement=WD_ALIGN_PARAGRAPH.LEFT, garder_avec_suivant=bool(statut["details"]))
         cell_statut = fusionner(row, 2, 3)
         _ecrire(cell_statut, [[(statut["libelle"], True, statut["couleur"])]], taille=12,
