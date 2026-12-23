@@ -111,66 +111,10 @@ def get_connection(chemin: str | Path | None = None) -> sqlite3.Connection:
     return conn
 
 
-def _verifier_version_et_sauvegarder(path: Path) -> None:
-    """Refuse les formats plus récents et sauvegarde avant toute évolution du schéma."""
-    if not path.exists() or path.stat().st_size == 0:
-        return
-
-    with closing(sqlite3.connect(path)) as conn:
-        tables = {
-            row[0] for row in conn.execute(
-                "SELECT name FROM sqlite_master WHERE type = 'table'"
-            )
-        }
-        if not tables:
-            return
-
-        version = 0
-        if "meta" in tables:
-            row = conn.execute(
-                "SELECT valeur FROM meta WHERE cle = 'version'"
-            ).fetchone()
-            if row is not None:
-                try:
-                    version = int(row[0])
-                except (TypeError, ValueError) as erreur:
-                    raise ValueError("Version de projet ThermoRTC invalide.") from erreur
-
-        if version > TRM_VERSION:
-            raise ValueError(
-                f"Ce projet utilise le format {version}, plus récent que celui pris en charge "
-                f"par cette version de ThermoRTC ({TRM_VERSION}). Mettez le logiciel à jour."
-            )
-
-        colonnes_requises = {
-            "couche": {"couleur", "motif"},
-            "paroi_opaque": {"coef_echange_interieur", "coef_echange_exterieur"},
-            "baie_vitree": {
-                "largeur", "hauteur", "largeur_cadre", "type_vitrage",
-                "coefficient_vitrage", "facteur_solaire_vitrage", "psi_vitrage",
-                "type_cadre", "coefficient_cadre", "protection_json",
-            },
-        }
-        migration_requise = "meta" not in tables or version < TRM_VERSION
-        for table, attendues in colonnes_requises.items():
-            presentes = (
-                {row[1] for row in conn.execute(f"PRAGMA table_info({table})")}
-                if table in tables else set()
-            )
-            if not attendues.issubset(presentes):
-                migration_requise = True
-
-    if migration_requise:
-        sauvegarde = path.with_name(path.name + ".bak")
-        if not sauvegarde.exists():
-            shutil.copy2(path, sauvegarde)
-
-
 def initialiser_projet(chemin: str | Path) -> Path:
     # Ajoute les colonnes absentes pour ouvrir les anciens projets.
     path = chemin_projet(chemin)
     path.parent.mkdir(parents=True, exist_ok=True)
-    _verifier_version_et_sauvegarder(path)
     with closing(get_connection(path)) as conn:
         with conn:
             conn.executescript(SCHEMA)

@@ -1,219 +1,122 @@
 # ThermoRTC
 
-**Logiciel de bureau d'aide à l'étude thermique des bâtiments.**
+Logiciel d'aide à la conformité RTC (Réglementation Thermique de
+Construction) — fonctionne sous **Windows**, **Linux** et **macOS**.
 
-ThermoRTC permet de décrire l'enveloppe d'un bâtiment, de composer des parois multicouches, de caractériser les baies vitrées, de calculer les résistances et coefficients de transmission thermique, puis de produire une fiche technique. Le logiciel intègre également une visualisation 3D indicative et un module expérimental de pré-évaluation énergétique horaire.
+Le programme lui-même (écrit en Python/PySide6) est entièrement
+multiplateforme. Seule la méthode d'installation diffère selon votre
+système.
 
-[![Contrôles qualité](https://github.com/ALIGregoire/Thermique-RTC/actions/workflows/quality.yml/badge.svg?branch=main)](https://github.com/ALIGregoire/Thermique-RTC/actions/workflows/quality.yml)
-![Python](https://img.shields.io/badge/Python-3.11%2B-blue)
-![Interface](https://img.shields.io/badge/Interface-PySide6-green)
-![Licence](https://img.shields.io/badge/Licence-Propri%C3%A9taire-red)
+## Guide d'utilisation et confidentialité
 
-> **Important — portée du référentiel :** les seuils intégrés dans `data/rtc.json` proviennent du Règlement Thermique de Construction au Maroc (RTCM) et des données ADEREE. Ils sont conservés comme référentiel technique de comparaison, selon le jeu de données d'origine du projet. Ils ne doivent pas être présentés comme des exigences légales applicables au Togo, à l'UEMOA ou à un autre pays sans validation réglementaire indépendante. ThermoRTC ne délivre aucun certificat officiel.
+Un guide d'utilisation pas à pas est accessible directement dans le
+logiciel, via le menu **Aide → Guide d'utilisation**. La politique de
+confidentialité (le logiciel fonctionne entièrement hors connexion et ne
+collecte ni ne transmet aucune donnée) est présentée à l'installation sous
+Windows, et reste consultable à tout moment via **Aide → Politique de
+confidentialité**, ou dans le fichier `assets/POLITIQUE_CONFIDENTIALITE.txt`.
 
 ---
 
-## Sommaire
+## Windows
 
-- [Fonctionnalités](#fonctionnalités)
-- [Référentiel et données](#référentiel-et-données)
-- [Limites des calculs](#limites-des-calculs)
-- [Prérequis](#prérequis)
-- [Installation](#installation)
-- [Lancement](#lancement)
-- [Création d'un exécutable](#création-dun-exécutable)
-- [Tests](#tests)
-- [Structure du projet](#structure-du-projet)
-- [Données et confidentialité](#données-et-confidentialité)
-- [Licence](#licence)
+Deux options :
 
-## Fonctionnalités
+1. **Exécutable tout-en-un** : si on vous a fourni `ThermoRTC.exe` ou
+   `ThermoRTC_Setup.exe`, lancez-le directement, aucune installation de
+   Python n'est nécessaire.
+2. **Depuis les sources** (si vous avez ce dossier de code) :
+   ```
+   py -m pip install -r requirements.txt
+   py main.py
+   ```
+   Pour reconstruire l'exécutable vous-même : `build_exe.bat` (puis
+   `build_installer.bat` si vous avez Inno Setup installé).
 
-### Projets et ouvrages
-- Création, modification, sauvegarde et réouverture des projets au format `.trm`.
-- Gestion des données générales, de l'usage du bâtiment, de la zone de calcul et du TGBV.
-- Organisation des informations du maître d'ouvrage et du signataire.
+## Linux
 
-### Matériaux et parois
-- Catalogue de matériaux et propriétés thermiques.
-- Composition multicouche des murs, toitures et planchers.
-- Calcul des résistances thermiques des couches et de la paroi.
-- Prise en compte des résistances superficielles intérieure et extérieure.
-- Calcul du coefficient de transmission thermique global.
+Il n'y a pas de fichier `.exe` pour Linux — c'est un format Windows qui ne
+fonctionne pas sur Linux. Deux façons de lancer ThermoRTC :
 
-### Baies vitrées
-- Gestion des vitrages, cadres et dimensions.
-- Estimation de `Uw` à partir des surfaces vitrées et de cadre, des coefficients déclarés et du pont thermique linéique `ψ`.
-- Saisie des protections solaires et estimation de leur effet géométrique sur le facteur solaire.
-
-### Visualisation 3D
-- Visualisation en coupe des différentes couches d'une paroi.
-- Maquette volumétrique paramétrique du bâtiment.
-- Rotation, zoom et adaptation de dimensions principales.
-
-La maquette 3D est illustrative. Elle ne constitue pas un modèle BIM et ne remplace pas les plans d'exécution.
-
-### Pré-évaluation énergétique
-- Modèle thermique mono-zone simplifié de type **1R1C**.
-- Simulation à pas horaire à partir d'un fichier météo CSV.
-- Comparaison d'un bâtiment étudié à un scénario de référence.
-
-Cette fonctionnalité est expérimentale. Elle ne remplace pas une simulation dynamique validée ni une méthode réglementaire officielle.
-
-### Rapports
-- Génération d'une fiche technique de projet.
-- Export et impression des résultats dans les formats pris en charge par l'application, notamment PDF et Word.
-
-## Référentiel et données
-
-### Seuils RTCM / ADEREE
-
-Le fichier `data/rtc.json` contient le jeu de seuils initialement intégré au projet :
-- usages résidentiel et tertiaire ;
-- cinq zones de calcul (`Zone_1` à `Zone_5`) ;
-- quatre tranches de TGBV (`≤ 15 %`, `16–25 %`, `26–35 %`, `36–45 %`) ;
-- limites de transmission thermique des toitures, murs et vitrages ;
-- seuils de résistance thermique de certains planchers ;
-- limites du facteur solaire selon l'orientation.
-
-Les coefficients d'échange superficiel sont également définis dans ce fichier. Les résistances superficielles sont calculées à partir de ces coefficients (`Rsi = 1/hi` et `Rse = 1/he`).
-
-### Zonage du projet
-
-La correspondance entre les cinq régions et les zones de calcul est une configuration interne du projet, conservée avec les données initiales. Elle permet de sélectionner une classe de calcul ; elle ne doit pas être interprétée comme une carte climatique officielle ou comme une disposition réglementaire.
-
-### Catalogue des matériaux
-
-Le catalogue `data/materiaux.json` conserve les matériaux du jeu de données initial. Les conductivités thermiques sont documentées comme provenant de références techniques telles que l'ISO 10456 et les tableaux sources du projet. Certaines valeurs de chaleur spécifique sont estimatives et doivent être confirmées lorsqu'elles sont utilisées dans une étude détaillée.
-
-## Limites des calculs
-
-- Les seuils RTCM / ADEREE sont un référentiel de comparaison. Leur présence dans le logiciel ne prouve pas leur applicabilité juridique au lieu du projet.
-- Les résultats dépendent de la qualité des dimensions, des propriétés matériaux et des données saisies.
-- Le calcul des protections solaires utilise une estimation géométrique simplifiée ; il ne remplace pas une étude solaire détaillée.
-- Les propriétés des fenêtres doivent être vérifiées à partir des fiches techniques des fabricants.
-- La maquette 3D est illustrative et n'est pas directement utilisée comme modèle de calcul.
-- Le modèle 1R1C est une pré-évaluation expérimentale ; il ne couvre pas tous les usages énergétiques du bâtiment et ne constitue pas une certification.
-
-Les résultats doivent être vérifiés par un professionnel compétent avant toute décision technique, contractuelle ou administrative.
-
-## Prérequis
-
-- Python **3.11 ou version ultérieure** ;
-- pip ;
-- Windows, Linux ou macOS ;
-- bibliothèques système nécessaires à Qt sur certaines distributions Linux.
-
-Les dépendances Python sont listées dans `requirements.txt`.
-
-## Installation
-
-Clonez le dépôt :
+### Option A — Lancer directement depuis les sources (le plus simple)
 
 ```bash
-git clone https://github.com/ALIGregoire/Thermique-RTC.git
-cd Thermique-RTC
+python3 -m pip install --upgrade pip
+python3 -m pip install -r requirements.txt
+python3 main.py
 ```
 
-Créez et activez un environnement virtuel.
-
-### Windows (PowerShell)
-
-```powershell
-py -3.11 -m venv .venv
-.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
-```
-
-### Linux / macOS
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
-```
-
-## Lancement
-
-Depuis la racine du projet :
-
-```bash
-python main.py
-```
-
-Sur certaines distributions Linux, Qt peut nécessiter des bibliothèques système supplémentaires, notamment les composants XCB et OpenGL.
-
-## Création d'un exécutable
-
-Les scripts de compilation disponibles à la racine sont :
-- `build_exe.bat` pour Windows ;
-- `build_installer.bat` pour créer un installateur Windows (Inno Setup requis) ;
-- `build_linux.sh` pour Linux ;
-- `build_macos.sh` pour macOS.
-
-Sous Linux :
+### Option B — Construire un exécutable Linux autonome
 
 ```bash
 chmod +x build_linux.sh
 ./build_linux.sh
+./dist/ThermoRTC
 ```
 
-## Tests
+### En cas d'erreur au lancement (bibliothèques Qt manquantes)
 
-Lancer les tests :
+Sur une installation Linux fraîche ou minimale, il manque parfois des
+bibliothèques système dont Qt a besoin pour afficher les fenêtres. Le
+symptôme typique est un message dans le terminal du type :
+
+```
+qt.qpa.plugin: Could not load the Qt platform plugin "xcb"
+```
+
+ou
+
+```
+libxcb-cursor.so.0: cannot open shared object file
+```
+
+Ce n'est pas un bug de ThermoRTC : c'est une dépendance système
+manquante. Corrigez avec la commande correspondant à votre distribution :
+
+- **Debian / Ubuntu / Linux Mint :**
+  ```bash
+  sudo apt install libxcb-cursor0 libxkbcommon-x11-0 libxcb-icccm4 \
+      libxcb-image0 libxcb-keysyms1 libxcb-randr0 libxcb-render-util0 \
+      libxcb-xinerama0 libxcb-xfixes0 libxcb-shape0 libgl1 libegl1
+  ```
+- **Fedora :**
+  ```bash
+  sudo dnf install xcb-util-cursor libxkbcommon-x11 mesa-libGL
+  ```
+- **Arch / Manjaro :**
+  ```bash
+  sudo pacman -S xcb-util-cursor libxkbcommon-x11 mesa
+  ```
+
+Relancez ensuite `python3 main.py` (ou `./dist/ThermoRTC`).
+
+## macOS
 
 ```bash
-python -m unittest discover -s tests -v
+python3 -m pip install -r requirements.txt
+python3 main.py
 ```
-
-Vérifier la compilation des modules :
-
-```bash
-python -m compileall -q .
-```
-
-Test de démarrage de l'interface en mode sans affichage :
-
-```bash
-QT_QPA_PLATFORM=offscreen python -m unittest discover -s tests -p "test_ui_smoke.py" -v
-```
-
-Le workflow GitHub Actions exécute les contrôles configurés lors des commits et des pull requests.
-
-## Structure du projet
-
-```text
-Thermique-RTC/
-├── .github/workflows/   # Contrôles qualité automatisés
-├── assets/              # Logo, icônes et documents
-├── data/                # Données RTCM, matériaux, vitrages et régions
-├── database/            # Persistance SQLite et projets
-├── models/              # Modèles métier
-├── service/             # Calculs, comparaison et services
-├── tests/               # Tests automatisés
-├── ui/                  # Interface, rapports et visualisations
-├── main.py              # Point d'entrée
-├── requirements.txt     # Dépendances Python
-├── ThermoRTC.spec       # Configuration PyInstaller
-└── LICENSE              # Licence propriétaire
-```
-
-## Données et confidentialité
-
-ThermoRTC est conçu pour fonctionner localement. Les projets sont enregistrés sur l'ordinateur de l'utilisateur, notamment au format `.trm`. L'utilisateur reste responsable de la sauvegarde et de la protection de ses fichiers.
-
-Consultez `assets/POLITIQUE_CONFIDENTIALITE.txt` pour les informations détaillées.
-
-## Licence
-
-**ThermoRTC est un logiciel propriétaire — Tous droits réservés.**
-
-La visibilité publique du dépôt ne signifie pas que le logiciel est open source et n'accorde pas, à elle seule, le droit de copier, modifier, redistribuer ou exploiter le code. Toute utilisation non autorisée est interdite, sous réserve du droit applicable.
-
-Consultez le fichier [LICENSE](LICENSE).
 
 ---
 
-**ThermoRTC — outil d'aide à l'analyse thermique des bâtiments.**
+## Les libellés/textes des formulaires ne s'affichent pas ?
+
+Ce problème (labels invisibles ou texte blanc sur fond blanc) a été
+corrigé : l'application impose désormais son propre thème clair (style
+"Fusion" avec une palette de couleurs fixe) au lieu d'hériter du thème du
+système d'exploitation. Auparavant, un thème sombre du système (Windows en
+mode sombre, ou un environnement de bureau Linux en thème sombre) pouvait
+rendre certains textes invisibles.
+
+Si vous utilisiez une version antérieure de ThermoRTC et rencontriez ce
+problème, mettez à jour vers cette version : le problème ne devrait plus
+se reproduire, quel que soit le thème (clair ou sombre) de votre système.
+
+---
+
+## Dossier des projets
+
+Vos projets (`.trm`) sont enregistrés :
+- dans `Projets/` à côté du programme si vous lancez depuis les sources,
+- dans `Documents/ThermoRTC/Projets/` si vous utilisez l'exécutable
+  installé (Windows) ou construit (Linux).

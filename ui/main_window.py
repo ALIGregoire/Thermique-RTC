@@ -8,7 +8,6 @@ Le détail de chaque page/dialogue vit dans des modules dédiés du paquet `ui`
 report, project_screens) : ce fichier reste volontairement court et se
 concentre sur l'assemblage et la navigation."""
 
-import logging
 import sys
 from pathlib import Path
 
@@ -33,19 +32,15 @@ from database.db import ProjetThermique, creer_projet, enregistrer_projet, enreg
 from models.ouvrage import Ouvrage
 from service.projet_service import erreurs_fiche_technique, resultats_ouvrage_dict
 from ui.baies import BaiePage
-from ui.building3d import Building3DPage
-from ui.performance import PerformancePage
-from ui.constants import COLOR_NEUTRAL, PAGE_TITLES, REPORT_PAGE_INDEX
+from ui.constants import COLOR_NEUTRAL, ELEMENT_PAGE_INDICES, PAGE_TITLES, REPORT_PAGE_INDEX
 from ui.elements import ElementListPage
 from ui.guide import GuideDialog, PolitiqueConfidentialiteDialog
-from ui.helpers import ensure_ouvrage, fa_icon, load_stylesheet, question_confirmation
+from ui.helpers import ensure_ouvrage, fa_icon, load_stylesheet, question_confirmation, tgbv_manquant
 from ui.pages_general import GeneralDataPage, IntroductionPage, ProjectDataPage
 from ui.paths import ICON_PATH, PROJECTS_DIR
 from ui.project_screens import HomeScreen, NewProjectDialog, ProjectManagerScreen
 from ui.report import ReportPage
 from ui.widgets import MessageBanner, SectionPage
-
-logger = logging.getLogger(__name__)
 
 class MainWindow(QMainWindow):
     """Fenetre principale : gere les 3 ecrans (accueil, gestion projet, espace de travail)
@@ -88,21 +83,14 @@ class MainWindow(QMainWindow):
         self.screens.setCurrentWidget(self.project_screen)
 
     def on_project_chosen(self, chemin: Path, is_new: bool) -> None:
-        try:
-            if is_new:
-                self.projet = creer_projet(chemin, Ouvrage(), ecraser=True)
-            else:
-                self.projet = ouvrir_projet(chemin)
-                if self.projet.ouvrage is None:
-                    self.projet.ouvrage = Ouvrage()
-            self.rebuild_for_project()
-            self.screens.setCurrentWidget(self.workspace)
-        except Exception as erreur:
-            logger.exception("Impossible d'ouvrir ou de créer le projet %s", chemin)
-            QMessageBox.critical(
-                self, "Opération impossible",
-                f"Le projet n'a pas pu être ouvert ou créé.\n\n{erreur}"
-            )
+        if is_new:
+            self.projet = creer_projet(chemin, Ouvrage(), ecraser=True)
+        else:
+            self.projet = ouvrir_projet(chemin)
+            if self.projet.ouvrage is None:
+                self.projet.ouvrage = Ouvrage()
+        self.rebuild_for_project()
+        self.screens.setCurrentWidget(self.workspace)
 
     def _build_workspace(self) -> QWidget:
         central = QWidget()
@@ -123,8 +111,6 @@ class MainWindow(QMainWindow):
             "fa5s.layer-group",
             "fa5s.columns",
             "fa5s.window-maximize",
-            "fa5s.cube",
-            "fa5s.chart-line",
             "fa5s.file-pdf",
         ]
         for index, title in enumerate(PAGE_TITLES):
@@ -156,8 +142,6 @@ class MainWindow(QMainWindow):
             ElementListPage("Planchers sur sol plein", "sol", self.projet),
             ElementListPage("Planchers sur pilotis", "pilotis", self.projet),
             BaiePage(self.projet),
-            Building3DPage(),
-            PerformancePage(self.projet),
             ReportPage(self.projet),
         ]
         self.pages[0].start_requested.connect(lambda: self.go_to_page(1))
@@ -213,6 +197,15 @@ class MainWindow(QMainWindow):
 
     # Contrôle les prérequis avant d'ouvrir une section du parcours.
     def go_to_page(self, index: int) -> None:
+        if index != self.stack.currentIndex() and index in ELEMENT_PAGE_INDICES:
+            if tgbv_manquant(ensure_ouvrage(self.projet)):
+                self.workspace_banner.show_message(
+                    "Vous devez d'abord saisir le TGBV dans les Données générales "
+                    "avant d'accéder à cette section."
+                )
+                for button_index, button in enumerate(self.ribbon_buttons):
+                    button.setChecked(button_index == self.stack.currentIndex())
+                return
         if index == REPORT_PAGE_INDEX and index != self.stack.currentIndex():
             manquants = erreurs_fiche_technique(ensure_ouvrage(self.projet))
             if manquants:
@@ -252,7 +245,7 @@ class MainWindow(QMainWindow):
         try:
             self.projet.resultats_conformite = resultats_ouvrage_dict(ensure_ouvrage(self.projet))
         except Exception:
-            logger.exception("Impossible de recalculer les résultats du projet")
+            pass
         self.dirty = True
 
     # Propose d'enregistrer le projet avant de quitter ou de le remplacer.
@@ -268,10 +261,9 @@ class MainWindow(QMainWindow):
         )
         if reponse == QMessageBox.Cancel:
             return False
-        if reponse == QMessageBox.No:
-            # L'abandon effectif est validé seulement si l'action suivante aboutit.
-            return True
-        return self.save_project()
+        if reponse == QMessageBox.Yes:
+            self.save_project()
+        return True
 
     # Lance la création d'un projet après traitement des modifications en cours.
     def new_project(self) -> None:
@@ -279,7 +271,6 @@ class MainWindow(QMainWindow):
             return
         dialog = NewProjectDialog(self)
         if dialog.exec() == QDialog.Accepted and dialog.result_path is not None:
-            self.dirty = False
             self.on_project_chosen(dialog.result_path, True)
 
     # Ouvre un fichier projet après traitement des modifications en cours.
@@ -289,25 +280,16 @@ class MainWindow(QMainWindow):
         path, _ = QFileDialog.getOpenFileName(self, "Ouvrir un projet", str(PROJECTS_DIR), "Projet ThermoRTC (*.trm)")
         if not path:
             return
-        self.dirty = False
         self.on_project_chosen(Path(path), False)
 
     # Enregistre le projet courant et met à jour son état de modification.
-    def save_project(self) -> bool:
+    def save_project(self) -> None:
         if self.projet is None:
-            return False
-        try:
-            self.mark_changed()
-            enregistrer_projet(self.projet)
-        except Exception as erreur:
-            QMessageBox.critical(
-                self, "Enregistrement impossible",
-                f"Le projet n'a pas pu être enregistré.\n\n{erreur}"
-            )
-            return False
+            return
+        self.mark_changed()
+        enregistrer_projet(self.projet)
         self.dirty = False
         self.workspace_banner.show_message(f"Projet enregistré : {self.projet.chemin}", kind="success")
-        return True
 
     # Enregistre une copie du projet vers l'emplacement choisi.
     def save_project_as(self) -> None:
@@ -316,16 +298,8 @@ class MainWindow(QMainWindow):
         path, _ = QFileDialog.getSaveFileName(self, "Enregistrer sous", str(self.projet.chemin), "Projet ThermoRTC (*.trm)")
         if not path:
             return
-        try:
-            self.mark_changed()
-            self.projet = enregistrer_sous(self.projet, path)
-        except Exception as erreur:
-            logger.exception("Impossible d'enregistrer le projet sous %s", path)
-            QMessageBox.critical(
-                self, "Enregistrement impossible",
-                f"La copie du projet n'a pas pu être enregistrée.\n\n{erreur}"
-            )
-            return
+        self.mark_changed()
+        self.projet = enregistrer_sous(self.projet, path)
         self.dirty = False
         self.workspace_banner.show_message(f"Projet enregistré : {self.projet.chemin}", kind="success")
 
@@ -342,6 +316,10 @@ class MainWindow(QMainWindow):
         if not self.confirmer_modifications_non_enregistrees():
             event.ignore()
             return
+        if self.projet is not None and self.dirty:
+            self.mark_changed()
+            enregistrer_projet(self.projet)
+            self.dirty = False
         event.accept()
 
 

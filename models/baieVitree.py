@@ -73,8 +73,8 @@ class BaieVitree:
 
     @property
     def facteurReductionProtection(self) -> float:
-        """Estimation géométrique indicative (0 à 1) de la réduction solaire.
-        Cette heuristique n’est pas un coefficient réglementaire certifié."""
+        """Coefficient (0 à 1) de réduction du facteur solaire dû à une
+        protection solaire (débord, côtés, ou les deux)."""
         if not self.protection or self.hauteur <= 0:
             return 1.0
         profondeur = float(self.protection.get("profondeur", 0.0) or 0.0)

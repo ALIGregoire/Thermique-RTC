@@ -65,7 +65,7 @@ def libelle_valeur(type_element: str) -> str:
     return "R (m2.K/W)" if type_element in {"sol", "pilotis"} else "U (W/m2.K)"
 
 
-# Récupère le seuil du référentiel RTCM de référence applicable à l'élément.
+# Récupère la limite réglementaire applicable à l'élément.
 def valeur_limite(type_element: str, ouvrage: Ouvrage) -> float | None:
     seuils = seuil_pour(ouvrage.usageBatiment, ouvrage.zoneClimatique, ouvrage.tgbv)
     if type_element == "toiture":
@@ -80,7 +80,7 @@ def valeur_limite(type_element: str, ouvrage: Ouvrage) -> float | None:
 
 
 def limites_facteur_solaire(ouvrage: Ouvrage) -> tuple[float | None, float | None]:
-    """Renvoie les seuils de référence du facteur solaire (FS) applicables
+    """Renvoie les limites réglementaires du facteur solaire (FS) applicables
     à une baie vitrée : (limite en orientation nord, limite pour les autres
     orientations)."""
     seuils = seuil_pour(ouvrage.usageBatiment, ouvrage.zoneClimatique, ouvrage.tgbv)
@@ -90,7 +90,7 @@ def limites_facteur_solaire(ouvrage: Ouvrage) -> tuple[float | None, float | Non
 def texte_limite_facteur_solaire(ouvrage: Ouvrage) -> str:
     fs_nord, fs_autres = limites_facteur_solaire(ouvrage)
     if fs_nord is None and fs_autres is None:
-        return "Aucun seuil de référence défini pour cette configuration."
+        return "Aucune limite reglementaire applicable pour cette configuration."
     partie_nord = f"≤ {fs_nord}" if fs_nord is not None else "sans limite"
     partie_autres = f"≤ {fs_autres}" if fs_autres is not None else "sans limite"
     return f"Nord : {partie_nord}  |  Autres orientations : {partie_autres}"
@@ -99,9 +99,9 @@ def texte_limite_facteur_solaire(ouvrage: Ouvrage) -> str:
 def texte_limite(type_element: str, ouvrage: Ouvrage) -> str:
     limite = valeur_limite(type_element, ouvrage)
     if limite is None:
-        return "Aucun seuil de référence défini pour cette configuration."
+        return "Aucune limite reglementaire applicable pour cette configuration."
     operateur = "superieur ou egal a" if type_element == "sol" else "inferieur ou egal a"
-    return f"Seuil du référentiel RTCM de référence : {libelle_valeur(type_element)} {operateur} {limite}"
+    return f"Valeur limite reglementaire : {libelle_valeur(type_element)} {operateur} {limite}"
 
 
 def resultats_ouvrage_dict(ouvrage: Ouvrage) -> list[dict[str, Any]]:
@@ -133,7 +133,7 @@ def synthese_reglementaire(ouvrage: Ouvrage) -> list[dict[str, Any]]:
     return lignes
 
 
-# Détermine si tous les éléments respectent les seuils du référentiel de référence.
+# Détermine si tous les éléments du bâtiment sont conformes.
 def statut_global(ouvrage: Ouvrage) -> bool:
     resultats = verifier_ouvrage(ouvrage, ouvrage.zoneClimatique)
     return bool(resultats) and all(resultat.conforme for resultat in resultats)

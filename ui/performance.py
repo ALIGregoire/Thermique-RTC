@@ -39,7 +39,7 @@ class PerformancePage(SectionPage):
             "Cette page réalise une pré-évaluation mono-zone 1R1C à pas horaire. "
             "Les deux scénarios utilisent la même météo et les mêmes hypothèses d'usage. "
             "Le scénario de référence doit être défini à partir du modèle réglementaire "
-            "applicable par un professionnel. Ce calcul simplifié n'est ni une simulation "
+            "applicable par un professionnel. Le résultat porte uniquement sur le chauffage et le refroidissement (HVAC), pas sur l'éclairage, l'eau chaude, les auxiliaires ou les autres usages. Ce calcul simplifié n'est ni une simulation "
             "dynamique réglementaire approuvée ni un certificat énergétique."
         )
         note.setWordWrap(True)
