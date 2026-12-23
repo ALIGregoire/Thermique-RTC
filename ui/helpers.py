@@ -22,7 +22,7 @@ from PySide6.QtWidgets import (
 
 from database.db import ProjetThermique
 from models.ouvrage import Ouvrage
-from service.projet_service import libelle_valeur, seuil_pour, texte_limite_facteur_solaire, valeur_limite
+from service.projet_service import libelle_valeur, texte_limite_facteur_solaire, valeur_limite
 from ui.constants import COLOR_ERROR, COLOR_SUCCESS, COLOR_WHITE, MOTIFS_BRUSH_STYLE
 from ui.paths import BASE_DIR, STYLE_PATH
 
@@ -80,6 +80,10 @@ def couleur_texte_lisible(couleur_hex: str) -> str:
     return "#111827" if luminance > 0.6 else COLOR_WHITE
 
 
+def tgbv_manquant(ouvrage) -> bool:
+    return not ouvrage or not ouvrage.tgbv or ouvrage.tgbv <= 0
+
+
 def format_zone(zone_code: str) -> str:
     if not zone_code:
         return ""
@@ -88,28 +92,24 @@ def format_zone(zone_code: str) -> str:
 
 # Prépare les seuils et les libellés réglementaires affichés dans l'interface.
 def regulatory_info(ouvrage: Ouvrage, type_element: str) -> dict[str, str]:
-    """Rassemble les informations réglementaires à afficher pour un type d'élément."""
+    """Rassemble les informations du référentiel RTCM de référence à afficher pour un type d'élément."""
     coefficient_texte = "Renseignez d'abord les données générales."
     facteur_solaire_texte = "Renseignez d'abord les données générales."
     try:
-        if type_element == "baie":
-            seuils = seuil_pour(ouvrage.usageBatiment, ouvrage.zoneClimatique)
-            coefficient_texte = (
-                f"U simple vitrage ≤ {seuils['u_vitrage_simple_max']} ; "
-                f"U double vitrage ≤ {seuils['u_vitrage_double_max']} W/(m².K)"
-            )
-            facteur_solaire_texte = texte_limite_facteur_solaire(ouvrage)
+        limite = valeur_limite(type_element, ouvrage)
+        if limite is None:
+            coefficient_texte = "Aucun seuil de référence défini pour cette configuration."
         else:
-            limite = valeur_limite(type_element, ouvrage)
-            if limite is None:
-                coefficient_texte = "Aucun seuil prescriptif pour cet élément dans le tableau 3."
-            else:
-                coefficient_texte = f"{libelle_valeur(type_element)} ≤ {limite} (référentiel togolais/UEMOA)"
-    except (ValueError, KeyError, TypeError) as erreur:
-        coefficient_texte = f"Seuil indicatif indisponible : {erreur}"
+            operateur = "supérieur ou égal à" if type_element in {"sol", "pilotis"} else "inférieur ou égal à"
+            coefficient_texte = f"{libelle_valeur(type_element)} {operateur} {limite}"
+        if type_element == "baie":
+            facteur_solaire_texte = texte_limite_facteur_solaire(ouvrage)
+    except Exception:
+        pass
     return {
         "zone": format_zone(ouvrage.zoneClimatique) or "Non définie",
         "usage": ouvrage.usageBatiment or "Non défini",
+        "tgbv": f"{ouvrage.tgbv:.1f} %" if ouvrage.tgbv else "0.0 %",
         "coefficient": coefficient_texte,
         "facteur_solaire": facteur_solaire_texte,
     }
@@ -121,20 +121,11 @@ def load_stylesheet() -> str:
     return ""
 
 
-def status_item(conforme: bool | None) -> QTableWidgetItem:
-    if conforme is None:
-        item = QTableWidgetItem("Non évalué")
-        item.setIcon(fa_icon("fa5s.question-circle", "#92400e"))
-        item.setForeground(QColor("#92400e"))
-    elif conforme:
-        item = QTableWidgetItem("Dans les seuils")
-        item.setIcon(fa_icon("fa5s.check-circle", COLOR_WHITE))
-        item.setForeground(QColor(COLOR_SUCCESS))
-    else:
-        item = QTableWidgetItem("Hors seuils")
-        item.setIcon(fa_icon("fa5s.times-circle", COLOR_ERROR))
-        item.setForeground(QColor(COLOR_ERROR))
+def status_item(conforme: bool) -> QTableWidgetItem:
+    item = QTableWidgetItem("Conforme" if conforme else "Non conforme")
     item.setTextAlignment(Qt.AlignCenter)
+    item.setIcon(fa_icon("fa5s.check-circle" if conforme else "fa5s.times-circle", COLOR_WHITE if conforme else COLOR_ERROR))
+    item.setForeground(QColor(COLOR_SUCCESS if conforme else COLOR_ERROR))
     return item
 
 
