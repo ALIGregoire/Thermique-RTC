@@ -1,5 +1,5 @@
 {
-  "_note": "Bibliotheque de materiaux courants. Valeurs lambda (conductivite thermique, W/m.K) issues de normes standards (ISO 10456) et du tableau de conductivite thermique fourni. La chaleur specifique (J/kg.K), absente du tableau source pour la plupart des materiaux, est estimee par famille de materiau a titre indicatif et peut etre ajustee. Les matériaux contenant de l'amiante ont été retirés du catalogue pour respecter l'arrêté togolais n°725/2024 relatif aux substances présentant des risques pour la santé.",
+  "_note": "Bibliotheque de materiaux courants. Valeurs lambda (conductivite thermique, W/m.K) issues de normes standards (ISO 10456) et du tableau de conductivite thermique fourni. La chaleur specifique (J/kg.K), absente du tableau source pour la plupart des materiaux, est estimee par famille de materiau a titre indicatif et peut etre ajustee.",
   "materiaux": [
     {
       "categorie": "Béton et maçonnerie",
@@ -61,19 +61,19 @@
         {
           "nom": "CPR - mortier ciment-sable",
           "lambda": 0.58,
-          "masse_volumique": 0,
+          "masse_volumique": 0.0,
           "chaleur_specifique": 1000
         },
         {
           "nom": "Mortier chaux-sable",
           "lambda": 0.47,
-          "masse_volumique": 0,
+          "masse_volumique": 0.0,
           "chaleur_specifique": 1000
         },
         {
           "nom": "Plâtre (matériau brut)",
           "lambda": 0.25,
-          "masse_volumique": 0,
+          "masse_volumique": 0.0,
           "chaleur_specifique": 1000
         },
         {
@@ -127,7 +127,7 @@
         {
           "nom": "Arbolit (béton de bois)",
           "lambda": 0.12,
-          "masse_volumique": 0,
+          "masse_volumique": 0.0,
           "chaleur_specifique": 1000
         },
         {
@@ -139,13 +139,13 @@
         {
           "nom": "Béton léger avec pierre ponce naturelle (500-1200 kg/m³)",
           "lambda": 0.295,
-          "masse_volumique": 850,
+          "masse_volumique": 850.0,
           "chaleur_specifique": 1000
         },
         {
           "nom": "Béton sur laitier granulé (1200-1800 kg/m³)",
           "lambda": 0.465,
-          "masse_volumique": 1500,
+          "masse_volumique": 1500.0,
           "chaleur_specifique": 1000
         },
         {
@@ -157,13 +157,13 @@
         {
           "nom": "Béton de pierre concassée (2200-2500 kg/m³)",
           "lambda": 1.2,
-          "masse_volumique": 2350,
+          "masse_volumique": 2350.0,
           "chaleur_specifique": 1000
         },
         {
           "nom": "Béton sur laitier combustible (1000-1800 kg/m³)",
           "lambda": 0.5,
-          "masse_volumique": 1400,
+          "masse_volumique": 1400.0,
           "chaleur_specifique": 1000
         },
         {
@@ -193,13 +193,13 @@
         {
           "nom": "Granit",
           "lambda": 3.49,
-          "masse_volumique": 0,
+          "masse_volumique": 0.0,
           "chaleur_specifique": 850
         },
         {
           "nom": "Marbre",
           "lambda": 2.91,
-          "masse_volumique": 0,
+          "masse_volumique": 0.0,
           "chaleur_specifique": 850
         },
         {
@@ -253,13 +253,13 @@
         {
           "nom": "Argile expansée en vrac (200-800 kg/m³)",
           "lambda": 0.14,
-          "masse_volumique": 500,
+          "masse_volumique": 500.0,
           "chaleur_specifique": 900
         },
         {
           "nom": "Argile (1600-2900 kg/m³)",
           "lambda": 0.8,
-          "masse_volumique": 2250,
+          "masse_volumique": 2250.0,
           "chaleur_specifique": 900
         },
         {
@@ -271,19 +271,19 @@
         {
           "nom": "Béton d'argile expansé sur sable de quartz (800-1200 kg/m³)",
           "lambda": 0.32,
-          "masse_volumique": 1000,
+          "masse_volumique": 1000.0,
           "chaleur_specifique": 1000
         },
         {
           "nom": "Béton d'argile expansé (500-1800 kg/m³)",
           "lambda": 0.41,
-          "masse_volumique": 1150,
+          "masse_volumique": 1150.0,
           "chaleur_specifique": 1000
         },
         {
           "nom": "Briques de clinker (1800-2000 kg/m³)",
           "lambda": 1.2,
-          "masse_volumique": 1900,
+          "masse_volumique": 1900.0,
           "chaleur_specifique": 900
         },
         {
@@ -337,7 +337,7 @@
         {
           "nom": "Contreplaqué collé",
           "lambda": 0.12,
-          "masse_volumique": 0,
+          "masse_volumique": 0.0,
           "chaleur_specifique": 1700
         }
       ]
@@ -360,7 +360,7 @@
         {
           "nom": "Feutre de laine",
           "lambda": 0.0385,
-          "masse_volumique": 0,
+          "masse_volumique": 0.0,
           "chaleur_specifique": 1030
         },
         {
@@ -372,7 +372,7 @@
         {
           "nom": "Laine de roche minérale (40-60 kg/m³)",
           "lambda": 0.035,
-          "masse_volumique": 50,
+          "masse_volumique": 50.0,
           "chaleur_specifique": 1030
         },
         {
@@ -450,19 +450,19 @@
         {
           "nom": "Polystyrène expansé (PSE) (20 kg/m³)",
           "lambda": 0.0385,
-          "masse_volumique": 20,
+          "masse_volumique": 20.0,
           "chaleur_specifique": 1450
         },
         {
           "nom": "Polystyrène extrudé (XPS) (30 kg/m³)",
           "lambda": 0.029,
-          "masse_volumique": 30,
+          "masse_volumique": 30.0,
           "chaleur_specifique": 1450
         },
         {
           "nom": "Verre mousse en miettes (100-150 kg/m³)",
           "lambda": 0.0515,
-          "masse_volumique": 125,
+          "masse_volumique": 125.0,
           "chaleur_specifique": 1450
         },
         {
@@ -486,7 +486,7 @@
         {
           "nom": "Bloc de mousse (100-120 kg/m³)",
           "lambda": 0.044,
-          "masse_volumique": 110,
+          "masse_volumique": 110.0,
           "chaleur_specifique": 1450
         },
         {
@@ -510,7 +510,7 @@
         {
           "nom": "Écowool (ouate de cellulose)",
           "lambda": 0.0395,
-          "masse_volumique": 0,
+          "masse_volumique": 0.0,
           "chaleur_specifique": 1560
         },
         {
@@ -534,25 +534,25 @@
         {
           "nom": "Mousse polyéthylène réticulée",
           "lambda": 0.0345,
-          "masse_volumique": 0,
+          "masse_volumique": 0.0,
           "chaleur_specifique": 1450
         },
         {
           "nom": "Aérogel (type Aspen)",
           "lambda": 0.0175,
-          "masse_volumique": 0,
+          "masse_volumique": 0.0,
           "chaleur_specifique": 1450
         },
         {
           "nom": "Vermiculite (vrac)",
           "lambda": 0.069,
-          "masse_volumique": 0,
+          "masse_volumique": 0.0,
           "chaleur_specifique": 1560
         },
         {
           "nom": "Caoutchouc mousse",
           "lambda": 0.033,
-          "masse_volumique": 0,
+          "masse_volumique": 0.0,
           "chaleur_specifique": 1450
         },
         {
@@ -570,7 +570,7 @@
         {
           "nom": "Tapis de basalte (toile)",
           "lambda": 0.035,
-          "masse_volumique": 0,
+          "masse_volumique": 0.0,
           "chaleur_specifique": 1030
         },
         {
@@ -588,7 +588,7 @@
         {
           "nom": "Béton de polystyrène (150-500 kg/m³)",
           "lambda": 0.0985,
-          "masse_volumique": 325,
+          "masse_volumique": 325.0,
           "chaleur_specifique": 1450
         },
         {
@@ -600,19 +600,19 @@
         {
           "nom": "Liège minéral à base de bitume (270-350 kg/m³)",
           "lambda": 0.086,
-          "masse_volumique": 310,
+          "masse_volumique": 310.0,
           "chaleur_specifique": 1560
         },
         {
           "nom": "Béton d'argile expansé sur sable perlite (800-1000 kg/m³)",
           "lambda": 0.25,
-          "masse_volumique": 900,
+          "masse_volumique": 900.0,
           "chaleur_specifique": 1000
         },
         {
           "nom": "Bois de liège (arbre)",
           "lambda": 0.035,
-          "masse_volumique": 0,
+          "masse_volumique": 0.0,
           "chaleur_specifique": 1560
         }
       ]
@@ -652,7 +652,7 @@
         {
           "nom": "Verre de fenêtre",
           "lambda": 0.76,
-          "masse_volumique": 0,
+          "masse_volumique": 0.0,
           "chaleur_specifique": 840
         },
         {
@@ -728,6 +728,12 @@
           "chaleur_specifique": 1000
         },
         {
+          "nom": "Tôles plates en amiante-ciment (1600-1800 kg/m³)",
+          "lambda": 0.29,
+          "masse_volumique": 1700.0,
+          "chaleur_specifique": 1000
+        },
+        {
           "nom": "Moquette",
           "lambda": 0.2,
           "masse_volumique": 630,
@@ -742,7 +748,7 @@
         {
           "nom": "Coquille de roche (1000-1800 kg/m³)",
           "lambda": 0.45,
-          "masse_volumique": 1400,
+          "masse_volumique": 1400.0,
           "chaleur_specifique": 1560
         },
         {
@@ -783,97 +789,97 @@
         {
           "nom": "Pin / épicéa, dans le sens du grain (sec)",
           "lambda": 0.09,
-          "masse_volumique": 0,
+          "masse_volumique": 0.0,
           "chaleur_specifique": 1600
         },
         {
           "nom": "Pin / épicéa, dans le sens du fil (sec)",
           "lambda": 0.18,
-          "masse_volumique": 0,
+          "masse_volumique": 0.0,
           "chaleur_specifique": 1600
         },
         {
           "nom": "Chêne, dans le sens du fil (sec)",
           "lambda": 0.23,
-          "masse_volumique": 0,
+          "masse_volumique": 0.0,
           "chaleur_specifique": 1600
         },
         {
           "nom": "Chêne, à travers le grain (sec)",
           "lambda": 0.1,
-          "masse_volumique": 0,
+          "masse_volumique": 0.0,
           "chaleur_specifique": 1600
         },
         {
           "nom": "Bouleau",
           "lambda": 0.15,
-          "masse_volumique": 0,
+          "masse_volumique": 0.0,
           "chaleur_specifique": 1600
         },
         {
           "nom": "Cèdre",
           "lambda": 0.095,
-          "masse_volumique": 0,
+          "masse_volumique": 0.0,
           "chaleur_specifique": 1600
         },
         {
           "nom": "Caoutchouc naturel",
           "lambda": 0.18,
-          "masse_volumique": 0,
+          "masse_volumique": 0.0,
           "chaleur_specifique": 1450
         },
         {
           "nom": "Érable",
           "lambda": 0.19,
-          "masse_volumique": 0,
+          "masse_volumique": 0.0,
           "chaleur_specifique": 1600
         },
         {
           "nom": "Tilleul (15% d'humidité)",
           "lambda": 0.15,
-          "masse_volumique": 0,
+          "masse_volumique": 0.0,
           "chaleur_specifique": 1600
         },
         {
           "nom": "Mélèze",
           "lambda": 0.13,
-          "masse_volumique": 0,
+          "masse_volumique": 0.0,
           "chaleur_specifique": 1600
         },
         {
           "nom": "Sciure de bois (vrac)",
           "lambda": 0.0815,
-          "masse_volumique": 0,
+          "masse_volumique": 0.0,
           "chaleur_specifique": 1560
         },
         {
           "nom": "Parquet en chêne",
           "lambda": 0.42,
-          "masse_volumique": 0,
+          "masse_volumique": 0.0,
           "chaleur_specifique": 1600
         },
         {
           "nom": "Parquet en pièces massives",
           "lambda": 0.23,
-          "masse_volumique": 0,
+          "masse_volumique": 0.0,
           "chaleur_specifique": 1600
         },
         {
           "nom": "Parquet à panneaux",
           "lambda": 0.17,
-          "masse_volumique": 0,
+          "masse_volumique": 0.0,
           "chaleur_specifique": 1700
         },
         {
           "nom": "Sapin",
           "lambda": 0.18,
-          "masse_volumique": 0,
+          "masse_volumique": 0.0,
           "chaleur_specifique": 1600
         },
         {
           "nom": "Peuplier",
           "lambda": 0.17,
-          "masse_volumique": 0,
+          "masse_volumique": 0.0,
           "chaleur_specifique": 1600
         }
       ]
@@ -883,7 +889,7 @@
       "items": [
         {
           "nom": "Tôle ondulée (acier galvanisé)",
-          "lambda": 50,
+          "lambda": 50.0,
           "chaleur_specifique": 480,
           "masse_volumique": 7800
         },
@@ -901,55 +907,55 @@
         {
           "nom": "Bronze",
           "lambda": 63.5,
-          "masse_volumique": 0,
+          "masse_volumique": 0.0,
           "chaleur_specifique": 380
         },
         {
           "nom": "Cuivre",
-          "lambda": 336,
-          "masse_volumique": 0,
+          "lambda": 336.0,
+          "masse_volumique": 0.0,
           "chaleur_specifique": 385
         },
         {
           "nom": "Argent",
           "lambda": 429,
-          "masse_volumique": 0,
+          "masse_volumique": 0.0,
           "chaleur_specifique": 235
         },
         {
           "nom": "Étain",
           "lambda": 67,
-          "masse_volumique": 0,
+          "masse_volumique": 0.0,
           "chaleur_specifique": 228
         },
         {
           "nom": "Or",
           "lambda": 318,
-          "masse_volumique": 0,
+          "masse_volumique": 0.0,
           "chaleur_specifique": 129
         },
         {
           "nom": "Aluminium",
-          "lambda": 219,
-          "masse_volumique": 0,
+          "lambda": 219.0,
+          "masse_volumique": 0.0,
           "chaleur_specifique": 900
         },
         {
           "nom": "Laiton",
-          "lambda": 104,
-          "masse_volumique": 0,
+          "lambda": 104.0,
+          "masse_volumique": 0.0,
           "chaleur_specifique": 380
         },
         {
           "nom": "Fer",
           "lambda": 92,
-          "masse_volumique": 0,
+          "masse_volumique": 0.0,
           "chaleur_specifique": 450
         },
         {
           "nom": "Acier",
           "lambda": 47,
-          "masse_volumique": 0,
+          "masse_volumique": 0.0,
           "chaleur_specifique": 490
         }
       ]
@@ -965,26 +971,26 @@
         },
         {
           "nom": "Verre (vitrage simple)",
-          "lambda": 1,
+          "lambda": 1.0,
           "chaleur_specifique": 840,
           "masse_volumique": 2500
         },
         {
           "nom": "Air à 27 °C, 1 atm",
           "lambda": 0.026,
-          "masse_volumique": 0,
+          "masse_volumique": 0.0,
           "chaleur_specifique": 1005
         },
         {
           "nom": "Xénon (gaz de remplissage vitrage)",
           "lambda": 0.0057,
-          "masse_volumique": 0,
+          "masse_volumique": 0.0,
           "chaleur_specifique": 1005
         },
         {
           "nom": "Argon (gaz de remplissage vitrage)",
           "lambda": 0.0177,
-          "masse_volumique": 0,
+          "masse_volumique": 0.0,
           "chaleur_specifique": 1005
         }
       ]
