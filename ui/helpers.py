@@ -90,7 +90,7 @@ def format_zone(zone_code: str) -> str:
     return zone_code.replace("_", " ")
 
 
-# Prépare les seuils et les libellés réglementaires affichés dans l'interface.
+# Prépare les seuils et les libellés du référentiel RTCM de référence affichés dans l'interface.
 def regulatory_info(ouvrage: Ouvrage, type_element: str) -> dict[str, str]:
     """Rassemble les informations du référentiel RTCM de référence à afficher pour un type d'élément."""
     coefficient_texte = "Renseignez d'abord les données générales."
@@ -122,7 +122,7 @@ def load_stylesheet() -> str:
 
 
 def status_item(conforme: bool) -> QTableWidgetItem:
-    item = QTableWidgetItem("Conforme" if conforme else "Non conforme")
+    item = QTableWidgetItem("Seuil respecté" if conforme else "Seuil dépassé")
     item.setTextAlignment(Qt.AlignCenter)
     item.setIcon(fa_icon("fa5s.check-circle" if conforme else "fa5s.times-circle", COLOR_WHITE if conforme else COLOR_ERROR))
     item.setForeground(QColor(COLOR_SUCCESS if conforme else COLOR_ERROR))
