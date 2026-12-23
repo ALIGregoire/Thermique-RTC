@@ -350,7 +350,7 @@ class BaiePage(SectionPage):
 
     data_changed = Signal()
 
-    ENTETES = ["Référence", "Orientation", "Type de vitrage", "Type de cadre", "Uw", "Facteur solaire (g)", "Conforme"]
+    ENTETES = ["Référence", "Orientation", "Type de vitrage", "Type de cadre", "Uw", "Facteur solaire (g)", "Résultat RTCM"]
 
     def __init__(self, projet: ProjetThermique) -> None:
         super().__init__("Baies vitrées")
