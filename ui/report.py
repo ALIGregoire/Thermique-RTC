@@ -260,7 +260,7 @@ class ReportPage(SectionPage):
 
         details = []
         if non_conformes:
-            etat, libelle = "non_conforme", "NON CONFORME"
+            etat, libelle = "non_conforme", "DÉPASSEMENT DE SEUIL"
             couleur, fond = COULEUR_NON, FOND_NON
         elif total == 0:
             etat, libelle = "indetermine", "INDÉTERMINÉ"
@@ -276,7 +276,7 @@ class ReportPage(SectionPage):
             details.append("Vérification impossible (couches ou données manquantes) — "
                            + texte(incalculables) + ".")
         else:
-            etat, libelle = "conforme", "CONFORME"
+            etat, libelle = "conforme", "SEUILS RESPECTÉS"
             couleur, fond = COULEUR_OUI, FOND_OUI
         return {
             "etat": etat, "libelle": libelle, "couleur": couleur, "fond": fond,
@@ -568,7 +568,7 @@ class ReportPage(SectionPage):
             painter.end()
 
     def _dessiner_filigrane(self, painter: QPainter, page_rect: QRectF, conforme: bool) -> None:
-        texte = "Conforme" if conforme else "Non conforme"
+        texte = "Seuils respectés" if conforme else "Dépassement de seuil"
         couleur = QColor("#15803d") if conforme else QColor("#dc2626")
 
         angle = -45
@@ -626,6 +626,12 @@ class ReportPage(SectionPage):
         normal.paragraph_format.space_after = Pt(0)
 
         ident = self._identification(ouvrage)
+        avertissement = doc.add_paragraph(
+            "NOTE : les seuils comparés proviennent du RTCM marocain (référence ADEREE). "
+            "Ils sont indicatifs dans ce logiciel et ne constituent pas une attestation de conformité "
+            "à la réglementation togolaise ou à celle d’un autre pays."
+        )
+        avertissement.paragraph_format.space_after = Pt(6)
         table = doc.add_table(rows=5, cols=4)
         table.alignment = WD_TABLE_ALIGNMENT.CENTER
         table.autofit = False
@@ -679,7 +685,7 @@ class ReportPage(SectionPage):
                 [[("Zone climatique : ", False, None), (ident["zone"], False, None)]],
                 alignement=WD_ALIGN_PARAGRAPH.LEFT)
 
-        entetes = [["Description"], ["Valeur projet"], ["Seuil RTCM", "de référence"], ["Conformité"]]
+        entetes = [["Description"], ["Valeur projet"], ["Seuil RTCM", "de référence"], ["Résultat"]]
         for cell, lignes_entete in zip(table.rows[4].cells, entetes):
             _ecrire(cell, [[(t, True, None)] for t in lignes_entete])
             _ombrer_cellule(cell, VERT)
@@ -700,7 +706,7 @@ class ReportPage(SectionPage):
                         garder_avec_suivant=garder)
                 _ecrire(cells[1], [[(ligne["valeur"], False, None)]], garder_avec_suivant=garder)
                 _ecrire(cells[2], [[(ligne["limite"], False, None)]], garder_avec_suivant=garder)
-                _ecrire(cells[3], [[("Conforme" if conf else "Non conforme", True, COULEUR_OUI if conf else COULEUR_NON)]],
+                _ecrire(cells[3], [[("Seuil respecté" if conf else "Seuil dépassé", True, COULEUR_OUI if conf else COULEUR_NON)]],
                         garder_avec_suivant=garder)
                 if composition is None:
                     continue
@@ -732,7 +738,7 @@ class ReportPage(SectionPage):
         _ombrer_cellule(bandeau, BLEU)
 
         row = nouvelle_ligne(454)
-        _ecrire(fusionner(row, 0, 1), [[("Conformité du projet à la RTC", True, None)]],
+        _ecrire(fusionner(row, 0, 1), [[("Comparaison au référentiel RTCM de référence", True, None)]],
                 alignement=WD_ALIGN_PARAGRAPH.LEFT, garder_avec_suivant=bool(statut["details"]))
         cell_statut = fusionner(row, 2, 3)
         _ecrire(cell_statut, [[(statut["libelle"], True, statut["couleur"])]], taille=12,
